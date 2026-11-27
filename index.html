@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vsbook</title>
+  <style>
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      font-family:Arial, sans-serif;
+      color:white;
+      background-color:#1a1033;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(188,24,136,0.35), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(240,148,51,0.25), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(60,80,220,0.25), transparent 45%),
+        radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size:auto, auto, auto, 24px 24px;
+      background-attachment:fixed;
+    }
+    .gizli { display:none !important; }
+    button { font-family:inherit; color:white; cursor:pointer; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+
+    /* Sol menyu */
+    .sol {
+      position:fixed; left:0; top:0; bottom:0; width:72px;
+      padding:24px 14px; overflow:hidden; white-space:nowrap;
+      transition:width .2s ease;
+      background:rgba(26,16,51,0.75);
+      backdrop-filter:blur(10px);
+      border-right:1px solid rgba(255,255,255,0.15);
+      display:flex; flex-direction:column; gap:6px;
+      z-index:10;
+    }
+    .sol:hover { width:240px; }
+    .sol .yazi { display:none; }
+    .sol:hover .yazi { display:inline; }
+    .nav {
+      display:flex; align-items:center; gap:14px;
+      width:100%; padding:12px; border:none; border-radius:12px;
+      background:none; font-size:16px; text-align:left;
+    }
+    .nav:hover { background:rgba(255,255,255,0.1); }
+    .nav .ikon { font-size:24px; width:28px; text-align:center; }
+    .nav.plus .ikon {
+      background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
+      border-radius:8px; font-weight:bold; line-height:28px; height:28px; font-size:22px;
+    }
+    .nav.alt { margin-top:auto; }
+
+    /* Orta hissə */
+    main { margin-left:72px; padding:16px 12px 24px; display:flex; flex-direction:column; align-items:center; }
+    .baslik {
+      margin:0 0 18px; font-size:38px; text-align:center; cursor:pointer;
+      background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    #siyahi { width:100%; max-width:470px; }
+    .bos { text-align:center; color:rgba(255,255,255,0.6); padding:20px 10px; }
+
+    .post, .panel {
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.18);
+      border-radius:16px; padding:14px;
+      backdrop-filter:blur(8px);
+    }
+    .post { margin-bottom:20px; }
+    .postbas { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+    .ust { display:flex; align-items:center; gap:10px; cursor:pointer; width:fit-content; max-width:100%; min-width:0; }
+    .avatar {
+      width:38px; height:38px; border-radius:50%; flex:none;
+      background:linear-gradient(45deg,#f09433,#bc1888);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:bold; border:2px solid rgba(255,255,255,0.4);
+    }
+    .ad { font-weight:bold; overflow:hidden; text-overflow:ellipsis; }
+    .ust:hover .ad { text-decoration:underline; }
+    .post img, .post video {
+      width:100%; max-height:520px; object-fit:contain;
+      border-radius:12px; margin-top:4px; background:rgba(0,0,0,0.25);
+    }
+    .post p { margin:6px 0; line-height:1.4; word-wrap:break-word; }
+
+    /* 3 nöqtə menyusu */
+    .ucsar { position:relative; flex:none; }
+    .uc { background:none; border:none; font-size:22px; line-height:1; padding:4px 10px; border-radius:50%; font-weight:bold; }
+    .uc:hover { background:rgba(255,255,255,0.12); }
+    .acilan {
+      position:absolute; right:0; top:100%; z-index:5; min-width:180px;
+      background:#241647; border:1px solid rgba(255,255,255,0.2);
+      border-radius:12px; padding:6px;
+    }
+    .acilan button {
+      display:block; width:100%; background:none; border:none; text-align:left;
+      padding:10px 12px; font-size:14px; border-radius:8px;
+    }
+    .acilan button:hover { background:rgba(255,255,255,0.1); }
+
+    /* Paylaşımın altındakı düymələr */
+    .eylem { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .pill {
+      background:rgba(255,255,255,0.12); border:none; border-radius:20px;
+      padding:8px 14px; font-size:14px;
+    }
+    .pill:hover { background:rgba(255,255,255,0.2); }
+    .pill.stat { margin-left:auto; font-size:16px; }
+    .abune {
+      margin-left:auto; border:none; border-radius:20px; padding:9px 18px;
+      font-size:14px; font-weight:bold;
+      background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
+    }
+    .abune.var { background:rgba(255,255,255,0.18); }
+
+    /* Kanal səhifəsi */
+    .geri { background:none; border:none; font-size:15px; padding:0 0 12px; color:rgba(255,255,255,0.8); }
+    .kanal { display:flex; align-items:center; gap:16px; }
+    .kanal .avatar { width:96px; height:96px; font-size:40px; }
+    .kanal .mel { flex:1; min-width:0; }
+    .kanal h2 { margin:0 0 4px; font-size:26px; word-wrap:break-word; }
+    .kanal .say { color:rgba(255,255,255,0.7); font-size:14px; margin-bottom:10px; }
+    .kanal .abune { margin-left:0; }
+    .handle { color:rgba(255,255,255,0.65); font-size:14px; margin-bottom:4px; }
+    .tablar { display:flex; gap:6px; margin:0 0 16px; overflow-x:auto; border-bottom:1px solid rgba(255,255,255,0.15); }
+    .tab { background:none; border:none; border-bottom:3px solid transparent; padding:10px 14px; font-size:15px; color:rgba(255,255,255,0.65); white-space:nowrap; }
+    .tab:hover { color:white; }
+    .tab.aktiv { color:white; font-weight:bold; border-bottom-color:#dc2743; }
+
+    /* Pəncərələr */
+    .qat {
+      position:fixed; inset:0; z-index:20;
+      background:rgba(10,5,25,0.7);
+      display:flex; align-items:center; justify-content:center; padding:16px;
+    }
+    .qat .panel { width:100%; max-width:380px; background:#241647; text-align:center; max-height:100%; overflow:auto; }
+    .qat .panel.boyuk { max-width:480px; padding:32px 28px; }
+    .qat .panel.boyuk h2 { font-size:28px; }
+    .qat h2 { margin:0 0 12px; font-size:20px; }
+    .aciq { color:rgba(255,255,255,0.75); line-height:1.4; margin:0 0 16px; }
+    .qat .dugme, .qat .sec-dil {
+      display:block; width:100%; margin-top:8px; padding:12px;
+      border:none; border-radius:12px; font-size:16px; font-weight:bold;
+      background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
+    }
+    .qat .gri { background:rgba(255,255,255,0.15); }
+    .qat .qirmizi { background:#d62839; }
+    .qat .sec-dil { background:rgba(255,255,255,0.1); border:2px solid transparent; font-weight:normal; }
+    .qat .sec-dil.aktiv { border-color:#dc2743; font-weight:bold; }
+    .qat .etiket { margin:12px 0 4px; color:rgba(255,255,255,0.7); }
+    .xeta { color:#ff8fa3; font-size:14px; min-height:18px; margin:6px 0 0; }
+    input[type=text], textarea {
+      width:100%; background:rgba(255,255,255,0.1); color:white;
+      border:1px solid rgba(255,255,255,0.2); border-radius:12px;
+      padding:10px; font-size:16px; font-family:inherit;
+    }
+    textarea { resize:none; height:100px; }
+    ::placeholder { color:rgba(255,255,255,0.6); }
+    #onbaxis img, #onbaxis video { width:100%; max-height:300px; object-fit:contain; border-radius:12px; margin-bottom:8px; }
+
+    /* Statistika */
+    .stat-sira {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:14px 4px; border-bottom:1px solid rgba(255,255,255,0.12); font-size:16px; text-align:left;
+    }
+    .stat-sira b { font-size:22px; }
+
+    /* Paylaş pəncərəsi */
+    .proqramlar { display:flex; gap:14px; overflow-x:auto; padding:6px 2px 14px; justify-content:flex-start; }
+    .proq { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:64px;
+            color:white; text-decoration:none; font-size:12px; background:none; border:none; padding:0; }
+    .proq .d {
+      width:52px; height:52px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:bold;
+    }
+    .linkSira { display:flex; gap:8px; margin-top:4px; }
+    .linkSira input { flex:1; min-width:0; font-size:14px; }
+    .linkSira button {
+      border:none; border-radius:20px; padding:0 18px; font-weight:bold; font-size:14px;
+      background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
+    }
+
+    /* Telefon */
+    @media (max-width:800px) {
+      .sol {
+        top:auto; width:100%; height:60px; flex-direction:row;
+        padding:6px; justify-content:space-around; align-items:center; gap:0;
+        border-right:none; border-top:1px solid rgba(255,255,255,0.15);
+      }
+      .sol:hover { width:100%; }
+      .sol:hover .yazi { display:none; }
+      .nav { width:auto; padding:8px; }
+      .nav.alt { margin-top:0; }
+      main { margin-left:0; padding:16px 12px 80px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="sol">
+    <button class="nav" onclick="ana()"><span class="ikon">🏠</span><span class="yazi" data-t="ana">Home</span></button>
+    <button class="nav plus" onclick="yeniPaylasim()"><span class="ikon">+</span><span class="yazi" data-t="yeni">New post</span></button>
+    <button class="nav alt" onclick="ac('ayarlar')"><span class="ikon">⚙️</span><span class="yazi" data-t="ayarlar">Settings</span></button>
+  </nav>
+
+  <main>
+    <h1 class="baslik" onclick="ana()">vsbook</h1>
+    <div id="siyahi"></div>
+  </main>
+
+  <!-- Kanal yarat -->
+  <div id="kanalModal" class="qat gizli">
+    <div class="panel boyuk">
+      <h2 data-t="kanalYarat">Create your channel</h2>
+      <p class="aciq" data-t="kanalAciqlama">Create your channel before sharing your first post.</p>
+      <div id="k1">
+        <button class="dugme gri" disabled data-t="gmailIle">Sign in with Gmail (coming soon)</button>
+        <button class="dugme" onclick="kanalAddim2()" data-t="gmailsiz">Sign up without Gmail</button>
+        <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
+      </div>
+      <div id="k2" class="gizli">
+        <p class="etiket" data-t="kanalAdiSec">Enter your channel name</p>
+        <input type="text" id="yeniAd" maxlength="30" onkeydown="if(event.key==='Enter')kanalYarat()">
+        <p id="adXeta" class="xeta"></p>
+        <button class="dugme" onclick="kanalYarat()">OK</button>
+        <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yeni paylaşım: növ seçimi -->
+  <div id="menyu" class="qat gizli" onclick="qapat(event,'menyu')">
+    <div class="panel">
+      <h2 data-t="yeni">New post</h2>
+      <button class="dugme" onclick="sec('sekil')">🖼️ <span data-t="sekil">Photo</span></button>
+      <button class="dugme" onclick="sec('video')">🎬 <span data-t="video">Video</span></button>
+      <button class="dugme" onclick="sec('post')">📝 <span data-t="post">Post</span></button>
+      <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Paylaşıma hazırlıq -->
+  <div id="hazirla" class="qat gizli">
+    <div class="panel">
+      <h2 data-t="yeni">New post</h2>
+      <div id="onbaxis"></div>
+      <textarea id="yazi" class="gizli" data-p="dusunce" placeholder="What's on your mind?"></textarea>
+      <button class="dugme" onclick="paylas()" data-t="paylas">Share</button>
+      <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Paylaş (link / proqramlar) -->
+  <div id="paylasModal" class="qat gizli" onclick="qapat(event,'paylasModal')">
+    <div class="panel">
+      <h2 data-t="paylasT">Share</h2>
+      <div id="proqramlar" class="proqramlar"></div>
+      <div class="linkSira">
+        <input type="text" id="linkSahe" readonly onclick="this.select()">
+        <button id="kopyaDugme" onclick="kopyala()" data-t="kopyala">Copy</button>
+      </div>
+      <button class="dugme gri" onclick="bagla()" data-t="bagla">Close</button>
+    </div>
+  </div>
+
+  <!-- Statistika (yalnız sahibi görür) -->
+  <div id="statModal" class="qat gizli" onclick="qapat(event,'statModal')">
+    <div class="panel">
+      <h2 data-t="statistika">Post statistics</h2>
+      <div class="stat-sira"><span>👁 <span data-t="baxis">Views</span></span><b id="stBaxis">0</b></div>
+      <div class="stat-sira"><span>❤️ <span data-t="beyenme">Likes</span></span><b id="stBeyen">0</b></div>
+      <div class="stat-sira"><span>👥 <span data-t="abuneOlan">Subscribers from this post</span></span><b id="stAbune">0</b></div>
+      <button class="dugme gri" onclick="bagla()" data-t="bagla">Close</button>
+    </div>
+  </div>
+
+  <!-- Silmək -->
+  <div id="silModal" class="qat gizli" onclick="qapat(event,'silModal')">
+    <div class="panel">
+      <h2 data-t="silBasliq">Delete post</h2>
+      <p class="aciq" data-t="silMetn">This post will be deleted permanently. This can't be undone.</p>
+      <button class="dugme qirmizi" onclick="silTesdiq()" data-t="sil">Delete</button>
+      <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Ayarlar -->
+  <div id="ayarlar" class="qat gizli" onclick="qapat(event,'ayarlar')">
+    <div class="panel">
+      <h2 data-t="ayarlar">Settings</h2>
+      <div id="adBlok">
+        <p class="etiket" data-t="kanalAdi">Channel name</p>
+        <input type="text" id="adInput" maxlength="30" onchange="adDeyis(this.value)">
+      </div>
+      <p class="etiket" data-t="dil">Language</p>
+      <button class="sec-dil" data-dil="az" onclick="dilSec('az')">Azərbaycan dili</button>
+      <button class="sec-dil" data-dil="ru" onclick="dilSec('ru')">Русский язык</button>
+      <button class="sec-dil" data-dil="tr" onclick="dilSec('tr')">Türkçe</button>
+      <button class="sec-dil" data-dil="en" onclick="dilSec('en')">English</button>
+      <button class="dugme gri" onclick="bagla()" data-t="bagla">Close</button>
+    </div>
+  </div>
+
+  <input type="file" id="sekilSec" accept="image/*" class="gizli" onchange="fayliSecdi(this,'sekil')">
+  <input type="file" id="videoSec" accept="video/*" class="gizli" onchange="fayliSecdi(this,'video')">
+
+  <script>
+    const T = {
+      az: { ana:"Ana səhifə", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Şəkil", video:"Video", post:"Post",
+            legv:"Ləğv et", paylas:"Paylaş", dil:"Dil", bagla:"Bağla", dusunce:"Nə düşünürsən?",
+            hamisi:"Hamısı", tabBos:"Burada hələ heç nə yoxdur.", kanalAdi:"Kanal adın", abuneOl:"Abunə ol", abuneOlunub:"Abunə olunub", abuneci:"abunəçi", paylasim:"paylaşım",
+            bos:"Hələ paylaşım yoxdur. Soldakı + düyməsi ilə ilk paylaşımı et.",
+            paylasT:"Paylaş", kopyala:"Kopyala", kopyalandi:"Kopyalandı", eposta:"E-poçt", diger:"Digər", geri:"Geri",
+            kanalYarat:"Kanal yarat", kanalAciqlama:"Paylaşım etmək üçün əvvəlcə kanalını yarat.",
+            gmailsiz:"Gmail-siz qeydiyyatdan keç", gmailIle:"Gmail ilə daxil ol (tezliklə)",
+            kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
+            statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
+            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil" },
+      ru: { ana:"Главная", yeni:"Новая публикация", ayarlar:"Настройки", sekil:"Фото", video:"Видео", post:"Пост",
+            legv:"Отмена", paylas:"Опубликовать", dil:"Язык", bagla:"Закрыть", dusunce:"О чём думаешь?",
+            hamisi:"Все", tabBos:"Здесь пока ничего нет.", kanalAdi:"Название канала", abuneOl:"Подписаться", abuneOlunub:"Вы подписаны", abuneci:"подписчиков", paylasim:"публикаций",
+            bos:"Публикаций пока нет. Нажми + слева, чтобы создать первую.",
+            paylasT:"Поделиться", kopyala:"Копировать", kopyalandi:"Скопировано", eposta:"Эл. почта", diger:"Ещё", geri:"Назад",
+            kanalYarat:"Создать канал", kanalAciqlama:"Чтобы публиковать, сначала создай свой канал.",
+            gmailsiz:"Регистрация без Gmail", gmailIle:"Войти через Gmail (скоро)",
+            kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
+            statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
+            silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить" },
+      tr: { ana:"Ana sayfa", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Fotoğraf", video:"Video", post:"Gönderi",
+            legv:"İptal", paylas:"Paylaş", dil:"Dil", bagla:"Kapat", dusunce:"Ne düşünüyorsun?",
+            hamisi:"Tümü", tabBos:"Burada henüz hiçbir şey yok.", kanalAdi:"Kanal adın", abuneOl:"Abone ol", abuneOlunub:"Abone olundu", abuneci:"abone", paylasim:"paylaşım",
+            bos:"Henüz paylaşım yok. İlk paylaşımını yapmak için soldaki + düğmesine bas.",
+            paylasT:"Paylaş", kopyala:"Kopyala", kopyalandi:"Kopyalandı", eposta:"E-posta", diger:"Diğer", geri:"Geri",
+            kanalYarat:"Kanal oluştur", kanalAciqlama:"Paylaşım yapmak için önce kanalını oluştur.",
+            gmailsiz:"Gmail olmadan kayıt ol", gmailIle:"Gmail ile giriş (yakında)",
+            kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
+            statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
+            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil" },
+      en: { ana:"Home", yeni:"New post", ayarlar:"Settings", sekil:"Photo", video:"Video", post:"Post",
+            legv:"Cancel", paylas:"Share", dil:"Language", bagla:"Close", dusunce:"What's on your mind?",
+            hamisi:"All", tabBos:"Nothing here yet.", kanalAdi:"Channel name", abuneOl:"Subscribe", abuneOlunub:"Subscribed", abuneci:"subscribers", paylasim:"posts",
+            bos:"No posts yet. Tap + on the left to share your first one.",
+            paylasT:"Share", kopyala:"Copy", kopyalandi:"Copied", eposta:"Email", diger:"More", geri:"Back",
+            kanalYarat:"Create your channel", kanalAciqlama:"Create your channel before sharing your first post.",
+            gmailsiz:"Sign up without Gmail", gmailIle:"Sign in with Gmail (coming soon)",
+            kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
+            statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
+            silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete" }
+    };
+
+    /* ---------- Yaddaş (brauzerdə qalıcı) ---------- */
+    function oxu(a) { try { return localStorage.getItem(a); } catch (e) { return null; } }
+    function yaz(a, v) { try { localStorage.setItem(a, v); } catch (e) {} }
+    function oxuJ(a, def) { try { const v = localStorage.getItem(a); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
+    function yazJ(a, v) { try { localStorage.setItem(a, JSON.stringify(v)); } catch (e) {} }
+
+    let dil = oxu("vsbook-dil-v2") || "en";          // ilk dəfə İngilis dili
+    let kanal = oxu("vsbook-kanal") || "";            // mənim kanalım
+    let abune = oxuJ("vsbook-abune", null);
+    if (!abune || !abune.subs || !abune.say) abune = { subs:{}, say:{} };
+    const beyenilen = new Set(oxuJ("vsbook-beyenilen", []));
+    const gorulen = new Set(oxuJ("vsbook-gorulen", []));
+
+    /* Paylaşımlar IndexedDB-də saxlanır (şəkil/video daxil) */
+    let db = null;
+    function dbAc() {
+      return new Promise(function (res) {
+        try {
+          const rq = indexedDB.open("vsbook-db", 1);
+          rq.onupgradeneeded = function () { rq.result.createObjectStore("posts", { keyPath:"id" }); };
+          rq.onsuccess = function () { db = rq.result; res(); };
+          rq.onerror = function () { res(); };
+        } catch (e) { res(); }
+      });
+    }
+    function dbHamisi() {
+      return new Promise(function (res) {
+        if (!db) return res([]);
+        try {
+          const rq = db.transaction("posts").objectStore("posts").getAll();
+          rq.onsuccess = function () { res(rq.result || []); };
+          rq.onerror = function () { res([]); };
+        } catch (e) { res([]); }
+      });
+    }
+    function dbYaz(p) {
+      if (!db) return;
+      try {
+        const rec = Object.assign({}, p);
+        delete rec.url;
+        db.transaction("posts", "readwrite").objectStore("posts").put(rec);
+      } catch (e) {}
+    }
+    function dbSil(id) {
+      if (!db) return;
+      try { db.transaction("posts", "readwrite").objectStore("posts").delete(id); } catch (e) {}
+    }
+
+    let tip = "";
+    let hazirUrl = "";
+    let hazirFayl = null;
+    let paylasimlar = [];    // {id, author, tip, blob, url, text, likes, views, subs, tarix}
+    let gorunus = { sehife:"ana", kanal:"" };
+    let cariLink = "";
+    let silinecek = null;
+
+    function $(id) { return document.getElementById(id); }
+    function sahibiyem(p) { return kanal !== "" && p.author === kanal; }
+
+    function tercume() {
+      document.documentElement.lang = dil;
+      document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[dil][el.dataset.t]; });
+      document.querySelectorAll("[data-p]").forEach(el => { el.placeholder = T[dil][el.dataset.p]; });
+      document.querySelectorAll(".sec-dil").forEach(b => b.classList.toggle("aktiv", b.dataset.dil === dil));
+      $("adInput").value = kanal;
+      $("adBlok").classList.toggle("gizli", !kanal);
+      goster();
+    }
+
+    function dilSec(d) { dil = d; yaz("vsbook-dil-v2", d); tercume(); }
+
+    function adDeyis(v) {
+      v = v.trim();
+      if (!v) { $("adInput").value = kanal; return; }
+      kanal = v;
+      yaz("vsbook-kanal", v);
+      goster();
+    }
+
+    function ac(id) { $(id).classList.remove("gizli"); }
+    function qapat(e, id) { if (e.target.id === id) bagla(); }
+
+    function ana() {
+      gorunus = { sehife:"ana", kanal:"" };
+      goster();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    function kanalAc(k) {
+      gorunus = { sehife:"kanal", kanal:k, tab:"hamisi" };
+      goster();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    /* ---------- Kanal yaratmaq ---------- */
+    function yeniPaylasim() {
+      if (!kanal) {
+        $("k1").classList.remove("gizli");
+        $("k2").classList.add("gizli");
+        ac("kanalModal");
+      } else {
+        ac("menyu");
+      }
+    }
+
+    function kanalAddim2() {
+      $("k1").classList.add("gizli");
+      $("k2").classList.remove("gizli");
+      $("adXeta").textContent = "";
+      $("yeniAd").value = "";
+      $("yeniAd").focus();
+    }
+
+    function kanalYarat() {
+      const v = $("yeniAd").value.trim();
+      if (!v) { $("adXeta").textContent = T[dil].adBos; return; }
+      kanal = v;
+      yaz("vsbook-kanal", v);
+      bagla();
+      tercume();
+      ac("menyu");
+    }
+
+    /* ---------- Abunə ---------- */
+    function abuneVar(k) { return Object.prototype.hasOwnProperty.call(abune.subs, "k:" + k); }
+
+    function abuneToggle(k, postId) {
+      const key = "k:" + k;
+      if (abuneVar(k)) {
+        const menbe = abune.subs[key];
+        delete abune.subs[key];
+        abune.say[key] = Math.max(0, (abune.say[key] || 0) - 1);
+        if (menbe) {
+          const sp = paylasimlar.find(x => x.id === menbe);
+          if (sp) { sp.subs = Math.max(0, sp.subs - 1); dbYaz(sp); }
+        }
+      } else {
+        abune.subs[key] = postId || 0;
+        abune.say[key] = (abune.say[key] || 0) + 1;
+        if (postId) {
+          const sp = paylasimlar.find(x => x.id === postId);
+          if (sp) { sp.subs += 1; dbYaz(sp); }
+        }
+      }
+      yazJ("vsbook-abune", abune);
+      abuneYenile();
+    }
+
+    function abuneDugme(k, postId) {
+      const b = document.createElement("button");
+      b.className = "abune abune-dugme";
+      b.dataset.k = k;
+      b.onclick = function () { abuneToggle(k, postId); };
+      return b;
+    }
+
+    function abuneYenile() {
+      const t = T[dil];
+      document.querySelectorAll(".abune-dugme").forEach(b => {
+        const v = abuneVar(b.dataset.k);
+        b.textContent = v ? t.abuneOlunub : t.abuneOl;
+        b.classList.toggle("var", v);
+      });
+      document.querySelectorAll(".kanal-say").forEach(e => {
+        e.textContent = (abune.say["k:" + e.dataset.k] || 0) + " " + t.abuneci + " · " + e.dataset.sayi + " " + t.paylasim;
+      });
+    }
+
+    /* ---------- Paylaşımlar ---------- */
+    function avatarYarat(k) {
+      const a = document.createElement("div");
+      a.className = "avatar";
+      a.textContent = (k.charAt(0) || "?").toUpperCase();
+      return a;
+    }
+
+    function baxisSay(p, el) {
+      if (sahibiyem(p) || gorulen.has(p.id) || !("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting && !gorulen.has(p.id)) {
+            gorulen.add(p.id);
+            yazJ("vsbook-gorulen", Array.from(gorulen));
+            p.views += 1;
+            dbYaz(p);
+            io.disconnect();
+          }
+        });
+      }, { threshold:0.25 });
+      io.observe(el);
+    }
+
+    function postYarat(p) {
+      const t = T[dil];
+      const post = document.createElement("div");
+      post.className = "post";
+      post.id = "post-" + p.id;
+
+      const ust = document.createElement("div");
+      ust.className = "ust";
+      ust.onclick = function () { kanalAc(p.author); };
+      ust.appendChild(avatarYarat(p.author));
+      const adEl = document.createElement("span");
+      adEl.className = "ad";
+      adEl.textContent = p.author;
+      ust.appendChild(adEl);
+
+      const postbas = document.createElement("div");
+      postbas.className = "postbas";
+      postbas.appendChild(ust);
+
+      if (sahibiyem(p)) {
+        const sar = document.createElement("div");
+        sar.className = "ucsar";
+        const uc = document.createElement("button");
+        uc.className = "uc";
+        uc.textContent = "⋮";
+        const acilan = document.createElement("div");
+        acilan.className = "acilan gizli";
+        const silDugme = document.createElement("button");
+        silDugme.textContent = "🗑️ " + t.silBasliq;
+        silDugme.onclick = function (e) {
+          e.stopPropagation();
+          acilan.classList.add("gizli");
+          silinecek = p.id;
+          ac("silModal");
+        };
+        acilan.appendChild(silDugme);
+        uc.onclick = function (e) {
+          e.stopPropagation();
+          const gizliydi = acilan.classList.contains("gizli");
+          document.querySelectorAll(".acilan").forEach(x => x.classList.add("gizli"));
+          if (gizliydi) acilan.classList.remove("gizli");
+        };
+        sar.appendChild(uc);
+        sar.appendChild(acilan);
+        postbas.appendChild(sar);
+      }
+      post.appendChild(postbas);
+
+      if (p.tip === "post") {
+        const m = document.createElement("p");
+        m.textContent = p.text;
+        post.appendChild(m);
+      } else {
+        const el = document.createElement(p.tip === "sekil" ? "img" : "video");
+        if (p.tip === "video") el.controls = true;
+        el.src = p.url;
+        post.appendChild(el);
+      }
+
+      const eylem = document.createElement("div");
+      eylem.className = "eylem";
+
+      const beyen = document.createElement("button");
+      beyen.className = "pill";
+      const beyenYaz = function () { beyen.textContent = (beyenilen.has(p.id) ? "❤️ " : "🤍 ") + p.likes; };
+      beyenYaz();
+      beyen.onclick = function () {
+        if (beyenilen.has(p.id)) { beyenilen.delete(p.id); p.likes = Math.max(0, p.likes - 1); }
+        else { beyenilen.add(p.id); p.likes += 1; }
+        yazJ("vsbook-beyenilen", Array.from(beyenilen));
+        dbYaz(p);
+        beyenYaz();
+      };
+      eylem.appendChild(beyen);
+
+      const pay = document.createElement("button");
+      pay.className = "pill";
+      pay.textContent = "↗ " + t.paylasT;
+      pay.onclick = function () { paylasAc(p); };
+      eylem.appendChild(pay);
+
+      if (sahibiyem(p)) {
+        const st = document.createElement("button");
+        st.className = "pill stat";
+        st.textContent = "✏️";
+        st.title = t.statistika;
+        st.onclick = function () { statAc(p); };
+        eylem.appendChild(st);
+      } else {
+        eylem.appendChild(abuneDugme(p.author, p.id));
+      }
+      post.appendChild(eylem);
+
+      baxisSay(p, post);
+      return post;
+    }
+
+    function goster() {
+      const s = $("siyahi");
+      s.innerHTML = "";
+      const t = T[dil];
+
+      if (gorunus.sehife === "kanal") {
+        const k = gorunus.kanal;
+        const hamisi = paylasimlar.filter(p => p.author === k);
+        const tab = gorunus.tab || "hamisi";
+        const siyah = tab === "hamisi" ? hamisi : hamisi.filter(p => p.tip === tab);
+
+        const geri = document.createElement("button");
+        geri.className = "geri";
+        geri.textContent = "← " + t.geri;
+        geri.onclick = ana;
+        s.appendChild(geri);
+
+        const bas = document.createElement("div");
+        bas.className = "post kanal";
+        bas.appendChild(avatarYarat(k));
+        const mel = document.createElement("div");
+        mel.className = "mel";
+        const h = document.createElement("h2");
+        h.textContent = k;
+        const hd = document.createElement("div");
+        hd.className = "handle";
+        hd.textContent = "@" + k.toLowerCase().replace(/\s+/g, "");
+        const say = document.createElement("div");
+        say.className = "say kanal-say";
+        say.dataset.k = k;
+        say.dataset.sayi = hamisi.length;
+        mel.appendChild(h);
+        mel.appendChild(hd);
+        mel.appendChild(say);
+        if (k !== kanal) mel.appendChild(abuneDugme(k, 0));
+        bas.appendChild(mel);
+        s.appendChild(bas);
+
+        const tablar = document.createElement("div");
+        tablar.className = "tablar";
+        ["hamisi", "sekil", "video", "post"].forEach(x => {
+          const b = document.createElement("button");
+          b.className = "tab" + (x === tab ? " aktiv" : "");
+          b.textContent = t[x];
+          b.onclick = function () { gorunus.tab = x; goster(); };
+          tablar.appendChild(b);
+        });
+        s.appendChild(tablar);
+
+        if (siyah.length === 0) {
+          const bs = document.createElement("div");
+          bs.className = "bos";
+          bs.textContent = t.tabBos;
+          s.appendChild(bs);
+        }
+        siyah.forEach(p => s.appendChild(postYarat(p)));
+        abuneYenile();
+        return;
+      }
+
+      if (paylasimlar.length === 0) {
+        const b = document.createElement("div");
+        b.className = "bos";
+        b.textContent = t.bos;
+        s.appendChild(b);
+        return;
+      }
+      paylasimlar.forEach(p => s.appendChild(postYarat(p)));
+      abuneYenile();
+    }
+
+    /* ---------- Statistika və silmək ---------- */
+    function statAc(p) {
+      $("stBaxis").textContent = p.views;
+      $("stBeyen").textContent = p.likes;
+      $("stAbune").textContent = p.subs;
+      ac("statModal");
+    }
+
+    function silTesdiq() {
+      const id = silinecek;
+      silinecek = null;
+      const p = paylasimlar.find(x => x.id === id);
+      if (p && sahibiyem(p)) {
+        if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) {} }
+        paylasimlar = paylasimlar.filter(x => x.id !== id);
+        dbSil(id);
+        beyenilen.delete(id);
+        yazJ("vsbook-beyenilen", Array.from(beyenilen));
+      }
+      bagla();
+      goster();
+    }
+
+    document.addEventListener("click", function () {
+      document.querySelectorAll(".acilan").forEach(x => x.classList.add("gizli"));
+    });
+
+    /* ---------- Paylaş pəncərəsi ---------- */
+    function paylasAc(p) {
+      const t = T[dil];
+      const baza = location.href.split("#")[0];
+      cariLink = baza + "#post-" + p.id;
+      const metn = p.author + " — vsbook";
+      const u = encodeURIComponent(cariLink);
+      const m = encodeURIComponent(metn);
+
+      const proq = [
+        { ad:"WhatsApp", ikon:"💬", renk:"#25D366", href:"https://wa.me/?text=" + encodeURIComponent(metn + " " + cariLink) },
+        { ad:"Telegram", ikon:"✈️", renk:"#229ED9", href:"https://t.me/share/url?url=" + u + "&text=" + m },
+        { ad:"Facebook", ikon:"f", renk:"#1877F2", href:"https://www.facebook.com/sharer/sharer.php?u=" + u },
+        { ad:"X", ikon:"𝕏", renk:"#000000", href:"https://twitter.com/intent/tweet?url=" + u + "&text=" + m },
+        { ad:t.eposta, ikon:"✉️", renk:"#6b6b80", href:"mailto:?subject=" + m + "&body=" + u }
+      ];
+
+      const kab = $("proqramlar");
+      kab.innerHTML = "";
+      proq.forEach(x => {
+        const a = document.createElement("a");
+        a.className = "proq";
+        a.href = x.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const d = document.createElement("span");
+        d.className = "d";
+        d.style.background = x.renk;
+        d.textContent = x.ikon;
+        const l = document.createElement("span");
+        l.textContent = x.ad;
+        a.appendChild(d);
+        a.appendChild(l);
+        kab.appendChild(a);
+      });
+
+      if (navigator.share) {
+        const b = document.createElement("button");
+        b.className = "proq";
+        const d = document.createElement("span");
+        d.className = "d";
+        d.style.background = "#8a5cf6";
+        d.textContent = "⋯";
+        const l = document.createElement("span");
+        l.textContent = t.diger;
+        b.appendChild(d);
+        b.appendChild(l);
+        b.onclick = function () { navigator.share({ title:"vsbook", text:metn, url:cariLink }).catch(function () {}); };
+        kab.appendChild(b);
+      }
+
+      $("linkSahe").value = cariLink;
+      $("kopyaDugme").textContent = t.kopyala;
+      ac("paylasModal");
+    }
+
+    function kopyala() {
+      const dugme = $("kopyaDugme");
+      const bitdi = function () {
+        dugme.textContent = T[dil].kopyalandi;
+        setTimeout(function () { dugme.textContent = T[dil].kopyala; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cariLink).then(bitdi).catch(eskiKopya);
+      } else {
+        eskiKopya();
+      }
+      function eskiKopya() {
+        const i = $("linkSahe");
+        i.select();
+        try { document.execCommand("copy"); bitdi(); } catch (e) {}
+      }
+    }
+
+    /* ---------- Yeni paylaşım ---------- */
+    function sec(t) {
+      tip = t;
+      hazirUrl = "";
+      hazirFayl = null;
+      $("menyu").classList.add("gizli");
+      $("onbaxis").innerHTML = "";
+      if (t === "post") {
+        $("yazi").classList.remove("gizli");
+        $("yazi").value = "";
+        ac("hazirla");
+      } else if (t === "sekil") {
+        $("sekilSec").click();
+      } else {
+        $("videoSec").click();
+      }
+    }
+
+    function fayliSecdi(input, t) {
+      const fayl = input.files[0];
+      if (!fayl) return;
+      tip = t;
+      hazirFayl = fayl;
+      hazirUrl = URL.createObjectURL(fayl);
+      const onbaxis = $("onbaxis");
+      onbaxis.innerHTML = "";
+      const el = document.createElement(t === "sekil" ? "img" : "video");
+      el.src = hazirUrl;
+      if (t === "video") el.controls = true;
+      onbaxis.appendChild(el);
+      $("yazi").classList.add("gizli");
+      ac("hazirla");
+      input.value = "";
+    }
+
+    function bagla() {
+      ["kanalModal", "menyu", "hazirla", "paylasModal", "statModal", "silModal", "ayarlar"].forEach(id => $(id).classList.add("gizli"));
+      $("yazi").value = "";
+      $("onbaxis").innerHTML = "";
+      $("yeniAd").value = "";
+      $("adXeta").textContent = "";
+      $("k1").classList.remove("gizli");
+      $("k2").classList.add("gizli");
+      tip = "";
+      hazirUrl = "";
+      hazirFayl = null;
+      silinecek = null;
+    }
+
+    function paylas() {
+      const p = {
+        id: Date.now() * 1000 + Math.floor(Math.random() * 1000),
+        author: kanal, tip: tip, blob: null, url: "", text: "",
+        likes: 0, views: 0, subs: 0, tarix: Date.now()
+      };
+      if (tip === "post") {
+        p.text = $("yazi").value.trim();
+        if (p.text === "") return;
+      } else if (tip === "sekil" || tip === "video") {
+        if (hazirUrl === "" || !hazirFayl) return;
+        p.url = hazirUrl;
+        p.blob = hazirFayl;
+      } else {
+        return;
+      }
+      paylasimlar.unshift(p);
+      dbYaz(p);
+      gorunus = { sehife:"ana", kanal:"" };
+      goster();
+      bagla();
+    }
+
+    /* ---------- Başlanğıc ---------- */
+    async function baslat() {
+      try {
+        await dbAc();
+        const kayitlar = await dbHamisi();
+        paylasimlar = kayitlar.map(function (r) {
+          r.url = r.blob ? URL.createObjectURL(r.blob) : "";
+          r.likes = r.likes || 0;
+          r.views = r.views || 0;
+          r.subs = r.subs || 0;
+          return r;
+        }).sort(function (a, b) { return b.tarix - a.tarix; });
+      } catch (e) {}
+      tercume();
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    }
+    baslat();
+  </script>
+</body>
+</html>
