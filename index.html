@@ -68,6 +68,7 @@
       backdrop-filter:blur(8px);
     }
     .post { margin-bottom:20px; }
+    .post.vurgu { outline:2px solid #dc2743; }
     .postbas { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
     .ust { display:flex; align-items:center; gap:10px; cursor:pointer; width:fit-content; max-width:100%; min-width:0; }
     .avatar {
@@ -181,6 +182,14 @@
       background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);
     }
 
+    /* Bildiriş */
+    #bildiris {
+      position:fixed; left:50%; bottom:84px; transform:translateX(-50%);
+      background:#241647; border:1px solid rgba(255,255,255,0.25);
+      padding:12px 18px; border-radius:12px; z-index:40; max-width:90%;
+      font-size:14px; text-align:center;
+    }
+
     /* Telefon */
     @media (max-width:800px) {
       .sol {
@@ -207,6 +216,8 @@
     <h1 class="baslik" onclick="ana()">vsbook</h1>
     <div id="siyahi"></div>
   </main>
+
+  <div id="bildiris" class="gizli"></div>
 
   <!-- Kanal yarat -->
   <div id="kanalModal" class="qat gizli">
@@ -245,7 +256,7 @@
       <h2 data-t="yeni">New post</h2>
       <div id="onbaxis"></div>
       <textarea id="yazi" class="gizli" data-p="dusunce" placeholder="What's on your mind?"></textarea>
-      <button class="dugme" onclick="paylas()" data-t="paylas">Share</button>
+      <button id="paylasDugme" class="dugme" onclick="paylas()" data-t="paylas">Share</button>
       <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
     </div>
   </div>
@@ -304,7 +315,16 @@
   <input type="file" id="sekilSec" accept="image/*" class="gizli" onchange="fayliSecdi(this,'sekil')">
   <input type="file" id="videoSec" accept="video/*" class="gizli" onchange="fayliSecdi(this,'video')">
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9"></script>
   <script>
+    /* ---------- Supabase qoşulması ---------- */
+    const SUPABASE_URL = "https://hcuxvjlwypbkkzersous.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_aYBjBmgGC25UPmWYkME9eQ_ncIiFCDf";
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+    const MAX_FAYL = 25 * 1024 * 1024;
+
     const T = {
       az: { ana:"Ana səhifə", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Şəkil", video:"Video", post:"Post",
             legv:"Ləğv et", paylas:"Paylaş", dil:"Dil", bagla:"Bağla", dusunce:"Nə düşünürsən?",
@@ -315,7 +335,9 @@
             gmailsiz:"Gmail-siz qeydiyyatdan keç", gmailIle:"Gmail ilə daxil ol (tezliklə)",
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
             statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
-            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil" },
+            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil",
+            adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
+            yuklenir:"Yüklənir…", girisYox:"Giriş hazırda mümkün deyil.", baglantiYox:"Serverə qoşulmaq mümkün olmadı." },
       ru: { ana:"Главная", yeni:"Новая публикация", ayarlar:"Настройки", sekil:"Фото", video:"Видео", post:"Пост",
             legv:"Отмена", paylas:"Опубликовать", dil:"Язык", bagla:"Закрыть", dusunce:"О чём думаешь?",
             hamisi:"Все", tabBos:"Здесь пока ничего нет.", kanalAdi:"Название канала", abuneOl:"Подписаться", abuneOlunub:"Вы подписаны", abuneci:"подписчиков", paylasim:"публикаций",
@@ -325,7 +347,9 @@
             gmailsiz:"Регистрация без Gmail", gmailIle:"Войти через Gmail (скоро)",
             kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
             statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
-            silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить" },
+            silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить",
+            adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
+            yuklenir:"Загрузка…", girisYox:"Вход сейчас недоступен.", baglantiYox:"Не удалось подключиться к серверу." },
       tr: { ana:"Ana sayfa", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Fotoğraf", video:"Video", post:"Gönderi",
             legv:"İptal", paylas:"Paylaş", dil:"Dil", bagla:"Kapat", dusunce:"Ne düşünüyorsun?",
             hamisi:"Tümü", tabBos:"Burada henüz hiçbir şey yok.", kanalAdi:"Kanal adın", abuneOl:"Abone ol", abuneOlunub:"Abone olundu", abuneci:"abone", paylasim:"paylaşım",
@@ -335,7 +359,9 @@
             gmailsiz:"Gmail olmadan kayıt ol", gmailIle:"Gmail ile giriş (yakında)",
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
             statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
-            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil" },
+            silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil",
+            adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
+            yuklenir:"Yükleniyor…", girisYox:"Giriş şu anda mümkün değil.", baglantiYox:"Sunucuya bağlanılamadı." },
       en: { ana:"Home", yeni:"New post", ayarlar:"Settings", sekil:"Photo", video:"Video", post:"Post",
             legv:"Cancel", paylas:"Share", dil:"Language", bagla:"Close", dusunce:"What's on your mind?",
             hamisi:"All", tabBos:"Nothing here yet.", kanalAdi:"Channel name", abuneOl:"Subscribe", abuneOlunub:"Subscribed", abuneci:"subscribers", paylasim:"posts",
@@ -345,68 +371,70 @@
             gmailsiz:"Sign up without Gmail", gmailIle:"Sign in with Gmail (coming soon)",
             kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
             statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
-            silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete" }
+            silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete",
+            adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
+            yuklenir:"Uploading…", girisYox:"Sign-in isn't available right now.", baglantiYox:"Couldn't connect to the server." }
     };
 
-    /* ---------- Yaddaş (brauzerdə qalıcı) ---------- */
+    /* ---------- Vəziyyət ---------- */
     function oxu(a) { try { return localStorage.getItem(a); } catch (e) { return null; } }
     function yaz(a, v) { try { localStorage.setItem(a, v); } catch (e) {} }
-    function oxuJ(a, def) { try { const v = localStorage.getItem(a); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
-    function yazJ(a, v) { try { localStorage.setItem(a, JSON.stringify(v)); } catch (e) {} }
 
-    let dil = oxu("vsbook-dil-v2") || "en";          // ilk dəfə İngilis dili
-    let kanal = oxu("vsbook-kanal") || "";            // mənim kanalım
-    let abune = oxuJ("vsbook-abune", null);
-    if (!abune || !abune.subs || !abune.say) abune = { subs:{}, say:{} };
-    const beyenilen = new Set(oxuJ("vsbook-beyenilen", []));
-    const gorulen = new Set(oxuJ("vsbook-gorulen", []));
-
-    /* Paylaşımlar IndexedDB-də saxlanır (şəkil/video daxil) */
-    let db = null;
-    function dbAc() {
-      return new Promise(function (res) {
-        try {
-          const rq = indexedDB.open("vsbook-db", 1);
-          rq.onupgradeneeded = function () { rq.result.createObjectStore("posts", { keyPath:"id" }); };
-          rq.onsuccess = function () { db = rq.result; res(); };
-          rq.onerror = function () { res(); };
-        } catch (e) { res(); }
-      });
-    }
-    function dbHamisi() {
-      return new Promise(function (res) {
-        if (!db) return res([]);
-        try {
-          const rq = db.transaction("posts").objectStore("posts").getAll();
-          rq.onsuccess = function () { res(rq.result || []); };
-          rq.onerror = function () { res([]); };
-        } catch (e) { res([]); }
-      });
-    }
-    function dbYaz(p) {
-      if (!db) return;
-      try {
-        const rec = Object.assign({}, p);
-        delete rec.url;
-        db.transaction("posts", "readwrite").objectStore("posts").put(rec);
-      } catch (e) {}
-    }
-    function dbSil(id) {
-      if (!db) return;
-      try { db.transaction("posts", "readwrite").objectStore("posts").delete(id); } catch (e) {}
-    }
-
+    let dil = oxu("vsbook-dil-v2") || "en";   // ilk dəfə İngilis dili
+    let uid = null;                            // mənim gizli kimliyim
+    let kanal = "";                            // mənim kanal adım
+    let paylasimlar = [];                      // {id, authorId, author, tip, text, path, url}
+    let allLikes = [], allViews = [], allSubs = [];
+    let yuklendi = false;
     let tip = "";
     let hazirUrl = "";
     let hazirFayl = null;
-    let paylasimlar = [];    // {id, author, tip, blob, url, text, likes, views, subs, tarix}
-    let gorunus = { sehife:"ana", kanal:"" };
+    let gorunus = { sehife:"ana", kanal:"", tab:"hamisi" };
     let cariLink = "";
     let silinecek = null;
+    let yuklenir = false;
+    const baxisCehd = new Set();
 
     function $(id) { return document.getElementById(id); }
-    function sahibiyem(p) { return kanal !== "" && p.author === kanal; }
+    function sahibiyem(p) { return !!uid && p.authorId === uid; }
 
+    function yeniId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+    }
+
+    /* ---------- Sayğaclar ---------- */
+    function beyenSay(pid) { return allLikes.filter(x => x.post_id === pid).length; }
+    function beyendim(pid) { return allLikes.some(x => x.post_id === pid && x.user_id === uid); }
+    function baxisSayi(pid) { return allViews.filter(x => x.post_id === pid).length; }
+    function postAbune(pid) { return allSubs.filter(x => x.source_post_id === pid).length; }
+    function kanalAbune(cid) { return allSubs.filter(x => x.channel_id === cid).length; }
+    function abuneyem(cid) { return !!uid && allSubs.some(x => x.channel_id === cid && x.user_id === uid); }
+
+    /* ---------- Bildiriş ---------- */
+    let bildirTimer = null;
+    function bildir(m, ms) {
+      const b = $("bildiris");
+      b.textContent = m;
+      b.classList.remove("gizli");
+      clearTimeout(bildirTimer);
+      bildirTimer = setTimeout(bildirGizle, ms || 3500);
+    }
+    function bildirGizle() { $("bildiris").classList.add("gizli"); }
+    function hata(e) {
+      console.error(e);
+      bildir(T[dil].xeta + (e && e.message ? ": " + e.message : ""), 6000);
+    }
+    function lazim() {
+      if (!sb) { bildir(T[dil].baglantiYox, 5000); return false; }
+      if (!uid) { bildir(T[dil].girisYox, 5000); return false; }
+      return true;
+    }
+
+    /* ---------- Tərcümə ---------- */
     function tercume() {
       document.documentElement.lang = dil;
       document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[dil][el.dataset.t]; });
@@ -416,33 +444,69 @@
       $("adBlok").classList.toggle("gizli", !kanal);
       goster();
     }
-
     function dilSec(d) { dil = d; yaz("vsbook-dil-v2", d); tercume(); }
-
-    function adDeyis(v) {
-      v = v.trim();
-      if (!v) { $("adInput").value = kanal; return; }
-      kanal = v;
-      yaz("vsbook-kanal", v);
-      goster();
-    }
 
     function ac(id) { $(id).classList.remove("gizli"); }
     function qapat(e, id) { if (e.target.id === id) bagla(); }
 
-    function ana() {
-      gorunus = { sehife:"ana", kanal:"" };
+    /* ---------- Giriş və məlumat yükləmək ---------- */
+    async function girisEt() {
+      const s = await sb.auth.getSession();
+      if (s.data && s.data.session) { uid = s.data.session.user.id; return; }
+      const r = await sb.auth.signInAnonymously();
+      if (r.error) throw r.error;
+      uid = r.data.user.id;
+    }
+
+    async function profilYukle() {
+      if (!uid) return;
+      const r = await sb.from("profiles").select("name").eq("id", uid).maybeSingle();
+      if (!r.error && r.data) kanal = r.data.name;
+    }
+
+    async function yukle() {
+      const q = await Promise.all([
+        sb.from("posts").select("id, author_id, kind, body, media_path, created_at, profiles(name)")
+          .order("created_at", { ascending:false }).limit(200),
+        sb.from("likes").select("post_id, user_id"),
+        sb.from("views").select("post_id, user_id"),
+        sb.from("subscriptions").select("channel_id, user_id, source_post_id")
+      ]);
+      if (q[0].error) throw q[0].error;
+      paylasimlar = (q[0].data || []).map(function (r) {
+        const pf = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
+        return {
+          id: r.id, authorId: r.author_id, author: (pf && pf.name) || "?",
+          tip: r.kind, text: r.body || "", path: r.media_path || "",
+          url: r.media_path ? sb.storage.from("media").getPublicUrl(r.media_path).data.publicUrl : ""
+        };
+      });
+      allLikes = q[1].data || [];
+      allViews = q[2].data || [];
+      allSubs = q[3].data || [];
+    }
+
+    async function yenile() {
+      if (!sb) return;
+      try { await yukle(); } catch (e) { hata(e); }
+      goster();
+    }
+
+    /* ---------- Naviqasiya ---------- */
+    async function ana() {
+      gorunus = { sehife:"ana", kanal:"", tab:"hamisi" };
+      goster();
+      window.scrollTo({ top:0, behavior:"smooth" });
+      yenile();
+    }
+
+    function kanalAc(cid) {
+      gorunus = { sehife:"kanal", kanal:cid, tab:"hamisi" };
       goster();
       window.scrollTo({ top:0, behavior:"smooth" });
     }
 
-    function kanalAc(k) {
-      gorunus = { sehife:"kanal", kanal:k, tab:"hamisi" };
-      goster();
-      window.scrollTo({ top:0, behavior:"smooth" });
-    }
-
-    /* ---------- Kanal yaratmaq ---------- */
+    /* ---------- Kanal yaratmaq / adı dəyişmək ---------- */
     function yeniPaylasim() {
       if (!kanal) {
         $("k1").classList.remove("gizli");
@@ -461,58 +525,76 @@
       $("yeniAd").focus();
     }
 
-    function kanalYarat() {
+    async function kanalYarat() {
       const v = $("yeniAd").value.trim();
       if (!v) { $("adXeta").textContent = T[dil].adBos; return; }
+      if (!lazim()) return;
+      const r = await sb.from("profiles").insert({ id: uid, name: v });
+      if (r.error) {
+        if (r.error.code === "23505") {
+          $("adXeta").textContent = T[dil].adVar;
+        } else {
+          $("adXeta").textContent = T[dil].xeta + (r.error.message ? ": " + r.error.message : "");
+        }
+        return;
+      }
       kanal = v;
-      yaz("vsbook-kanal", v);
       bagla();
       tercume();
       ac("menyu");
     }
 
-    /* ---------- Abunə ---------- */
-    function abuneVar(k) { return Object.prototype.hasOwnProperty.call(abune.subs, "k:" + k); }
-
-    function abuneToggle(k, postId) {
-      const key = "k:" + k;
-      if (abuneVar(k)) {
-        const menbe = abune.subs[key];
-        delete abune.subs[key];
-        abune.say[key] = Math.max(0, (abune.say[key] || 0) - 1);
-        if (menbe) {
-          const sp = paylasimlar.find(x => x.id === menbe);
-          if (sp) { sp.subs = Math.max(0, sp.subs - 1); dbYaz(sp); }
-        }
-      } else {
-        abune.subs[key] = postId || 0;
-        abune.say[key] = (abune.say[key] || 0) + 1;
-        if (postId) {
-          const sp = paylasimlar.find(x => x.id === postId);
-          if (sp) { sp.subs += 1; dbYaz(sp); }
-        }
+    async function adDeyis(v) {
+      v = v.trim();
+      if (!v || v === kanal) { $("adInput").value = kanal; return; }
+      if (!lazim()) { $("adInput").value = kanal; return; }
+      const r = await sb.from("profiles").update({ name: v }).eq("id", uid);
+      if (r.error) {
+        bildir(r.error.code === "23505" ? T[dil].adVar : T[dil].xeta + (r.error.message ? ": " + r.error.message : ""), 5000);
+        $("adInput").value = kanal;
+        return;
       }
-      yazJ("vsbook-abune", abune);
-      abuneYenile();
+      kanal = v;
+      paylasimlar.forEach(p => { if (p.authorId === uid) p.author = v; });
+      goster();
     }
 
-    function abuneDugme(k, postId) {
+    /* ---------- Abunə ---------- */
+    async function abuneToggle(cid, postId, btn) {
+      if (!lazim() || cid === uid) return;
+      btn.disabled = true;
+      try {
+        if (abuneyem(cid)) {
+          const r = await sb.from("subscriptions").delete().eq("channel_id", cid).eq("user_id", uid);
+          if (r.error) throw r.error;
+          allSubs = allSubs.filter(x => !(x.channel_id === cid && x.user_id === uid));
+        } else {
+          const r = await sb.from("subscriptions").insert({ channel_id: cid, user_id: uid, source_post_id: postId || null });
+          if (r.error) throw r.error;
+          allSubs.push({ channel_id: cid, user_id: uid, source_post_id: postId || null });
+        }
+        abuneYenile();
+      } catch (e) { hata(e); }
+      btn.disabled = false;
+    }
+
+    function abuneDugme(cid, postId) {
       const b = document.createElement("button");
       b.className = "abune abune-dugme";
-      b.dataset.k = k;
-      b.onclick = function () { abuneToggle(k, postId); };
+      b.dataset.k = cid;
+      b.onclick = function () { abuneToggle(cid, postId, b); };
       return b;
     }
 
     function abuneYenile() {
       const t = T[dil];
       document.querySelectorAll(".abune-dugme").forEach(b => {
-        const v = abuneVar(b.dataset.k);
+        const v = abuneyem(b.dataset.k);
         b.textContent = v ? t.abuneOlunub : t.abuneOl;
         b.classList.toggle("var", v);
       });
       document.querySelectorAll(".kanal-say").forEach(e => {
-        e.textContent = (abune.say["k:" + e.dataset.k] || 0) + " " + t.abuneci + " · " + e.dataset.sayi + " " + t.paylasim;
+        e.textContent = kanalAbune(e.dataset.k) + " " + t.abuneci + " · " + e.dataset.sayi + " " + t.paylasim;
       });
     }
 
@@ -525,19 +607,37 @@
     }
 
     function baxisSay(p, el) {
-      if (sahibiyem(p) || gorulen.has(p.id) || !("IntersectionObserver" in window)) return;
+      if (!uid || sahibiyem(p) || !sb || !("IntersectionObserver" in window)) return;
+      if (baxisCehd.has(p.id) || allViews.some(v => v.post_id === p.id && v.user_id === uid)) return;
       const io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (e.isIntersecting && !gorulen.has(p.id)) {
-            gorulen.add(p.id);
-            yazJ("vsbook-gorulen", Array.from(gorulen));
-            p.views += 1;
-            dbYaz(p);
-            io.disconnect();
-          }
+        es.forEach(async function (e) {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          if (baxisCehd.has(p.id)) return;
+          baxisCehd.add(p.id);
+          const r = await sb.from("views").insert({ post_id: p.id, user_id: uid });
+          if (!r.error) allViews.push({ post_id: p.id, user_id: uid });
         });
       }, { threshold:0.25 });
       io.observe(el);
+    }
+
+    async function beyenToggle(p, btn) {
+      if (!lazim()) return;
+      btn.disabled = true;
+      try {
+        if (beyendim(p.id)) {
+          const r = await sb.from("likes").delete().eq("post_id", p.id).eq("user_id", uid);
+          if (r.error) throw r.error;
+          allLikes = allLikes.filter(x => !(x.post_id === p.id && x.user_id === uid));
+        } else {
+          const r = await sb.from("likes").insert({ post_id: p.id, user_id: uid });
+          if (r.error) throw r.error;
+          allLikes.push({ post_id: p.id, user_id: uid });
+        }
+        btn.textContent = (beyendim(p.id) ? "❤️ " : "🤍 ") + beyenSay(p.id);
+      } catch (e) { hata(e); }
+      btn.disabled = false;
     }
 
     function postYarat(p) {
@@ -548,7 +648,7 @@
 
       const ust = document.createElement("div");
       ust.className = "ust";
-      ust.onclick = function () { kanalAc(p.author); };
+      ust.onclick = function () { kanalAc(p.authorId); };
       ust.appendChild(avatarYarat(p.author));
       const adEl = document.createElement("span");
       adEl.className = "ad";
@@ -592,9 +692,9 @@
         const m = document.createElement("p");
         m.textContent = p.text;
         post.appendChild(m);
-      } else {
+      } else if (p.url) {
         const el = document.createElement(p.tip === "sekil" ? "img" : "video");
-        if (p.tip === "video") el.controls = true;
+        if (p.tip === "video") { el.controls = true; el.preload = "metadata"; }
         el.src = p.url;
         post.appendChild(el);
       }
@@ -604,15 +704,8 @@
 
       const beyen = document.createElement("button");
       beyen.className = "pill";
-      const beyenYaz = function () { beyen.textContent = (beyenilen.has(p.id) ? "❤️ " : "🤍 ") + p.likes; };
-      beyenYaz();
-      beyen.onclick = function () {
-        if (beyenilen.has(p.id)) { beyenilen.delete(p.id); p.likes = Math.max(0, p.likes - 1); }
-        else { beyenilen.add(p.id); p.likes += 1; }
-        yazJ("vsbook-beyenilen", Array.from(beyenilen));
-        dbYaz(p);
-        beyenYaz();
-      };
+      beyen.textContent = (beyendim(p.id) ? "❤️ " : "🤍 ") + beyenSay(p.id);
+      beyen.onclick = function () { beyenToggle(p, beyen); };
       eylem.appendChild(beyen);
 
       const pay = document.createElement("button");
@@ -629,7 +722,7 @@
         st.onclick = function () { statAc(p); };
         eylem.appendChild(st);
       } else {
-        eylem.appendChild(abuneDugme(p.author, p.id));
+        eylem.appendChild(abuneDugme(p.authorId, p.id));
       }
       post.appendChild(eylem);
 
@@ -642,9 +735,18 @@
       s.innerHTML = "";
       const t = T[dil];
 
+      if (!yuklendi) {
+        const b = document.createElement("div");
+        b.className = "bos";
+        b.textContent = t.yuklenir;
+        s.appendChild(b);
+        return;
+      }
+
       if (gorunus.sehife === "kanal") {
-        const k = gorunus.kanal;
-        const hamisi = paylasimlar.filter(p => p.author === k);
+        const cid = gorunus.kanal;
+        const hamisi = paylasimlar.filter(p => p.authorId === cid);
+        const ad = hamisi.length ? hamisi[0].author : (cid === uid ? kanal : "?");
         const tab = gorunus.tab || "hamisi";
         const siyah = tab === "hamisi" ? hamisi : hamisi.filter(p => p.tip === tab);
 
@@ -656,22 +758,22 @@
 
         const bas = document.createElement("div");
         bas.className = "post kanal";
-        bas.appendChild(avatarYarat(k));
+        bas.appendChild(avatarYarat(ad));
         const mel = document.createElement("div");
         mel.className = "mel";
         const h = document.createElement("h2");
-        h.textContent = k;
+        h.textContent = ad;
         const hd = document.createElement("div");
         hd.className = "handle";
-        hd.textContent = "@" + k.toLowerCase().replace(/\s+/g, "");
+        hd.textContent = "@" + ad.toLowerCase().replace(/\s+/g, "");
         const say = document.createElement("div");
         say.className = "say kanal-say";
-        say.dataset.k = k;
+        say.dataset.k = cid;
         say.dataset.sayi = hamisi.length;
         mel.appendChild(h);
         mel.appendChild(hd);
         mel.appendChild(say);
-        if (k !== kanal) mel.appendChild(abuneDugme(k, 0));
+        if (cid !== uid) mel.appendChild(abuneDugme(cid, null));
         bas.appendChild(mel);
         s.appendChild(bas);
 
@@ -710,25 +812,30 @@
 
     /* ---------- Statistika və silmək ---------- */
     function statAc(p) {
-      $("stBaxis").textContent = p.views;
-      $("stBeyen").textContent = p.likes;
-      $("stAbune").textContent = p.subs;
+      $("stBaxis").textContent = baxisSayi(p.id);
+      $("stBeyen").textContent = beyenSay(p.id);
+      $("stAbune").textContent = postAbune(p.id);
       ac("statModal");
     }
 
-    function silTesdiq() {
+    async function silTesdiq() {
       const id = silinecek;
-      silinecek = null;
-      const p = paylasimlar.find(x => x.id === id);
-      if (p && sahibiyem(p)) {
-        if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) {} }
-        paylasimlar = paylasimlar.filter(x => x.id !== id);
-        dbSil(id);
-        beyenilen.delete(id);
-        yazJ("vsbook-beyenilen", Array.from(beyenilen));
-      }
       bagla();
-      goster();
+      const p = paylasimlar.find(x => x.id === id);
+      if (!p || !sahibiyem(p) || !lazim()) return;
+      try {
+        if (p.path) {
+          const r = await sb.storage.from("media").remove([p.path]);
+          if (r.error) throw r.error;
+        }
+        const d = await sb.from("posts").delete().eq("id", id);
+        if (d.error) throw d.error;
+        paylasimlar = paylasimlar.filter(x => x.id !== id);
+        allLikes = allLikes.filter(x => x.post_id !== id);
+        allViews = allViews.filter(x => x.post_id !== id);
+        allSubs.forEach(x => { if (x.source_post_id === id) x.source_post_id = null; });
+        goster();
+      } catch (e) { hata(e); }
     }
 
     document.addEventListener("click", function () {
@@ -797,15 +904,15 @@
         dugme.textContent = T[dil].kopyalandi;
         setTimeout(function () { dugme.textContent = T[dil].kopyala; }, 2000);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cariLink).then(bitdi).catch(eskiKopya);
-      } else {
-        eskiKopya();
-      }
       function eskiKopya() {
         const i = $("linkSahe");
         i.select();
         try { document.execCommand("copy"); bitdi(); } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cariLink).then(bitdi).catch(eskiKopya);
+      } else {
+        eskiKopya();
       }
     }
 
@@ -858,44 +965,100 @@
       silinecek = null;
     }
 
-    function paylas() {
-      const p = {
-        id: Date.now() * 1000 + Math.floor(Math.random() * 1000),
-        author: kanal, tip: tip, blob: null, url: "", text: "",
-        likes: 0, views: 0, subs: 0, tarix: Date.now()
-      };
+    /* Şəkli yükləməzdən əvvəl kiçildir (yer qənaəti) */
+    function kicilt(file) {
+      return new Promise(function (res) {
+        if (file.type === "image/gif" || file.size < 300 * 1024) return res(file);
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = function () {
+          const m = 1600;
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (w > m || h > m) { const r = Math.min(m / w, m / h); w = Math.round(w * r); h = Math.round(h * r); }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const x = c.getContext("2d");
+          x.fillStyle = "#fff";
+          x.fillRect(0, 0, w, h);
+          x.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { res(b && b.size < file.size ? b : file); }, "image/jpeg", 0.82);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+        img.src = url;
+      });
+    }
+
+    function uzanti(blob, file) {
+      if (blob.type === "image/jpeg") return "jpg";
+      const e = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return e.slice(0, 5) || "bin";
+    }
+
+    async function paylas() {
+      if (yuklenir || !lazim()) return;
+      let body = null;
       if (tip === "post") {
-        p.text = $("yazi").value.trim();
-        if (p.text === "") return;
-      } else if (tip === "sekil" || tip === "video") {
-        if (hazirUrl === "" || !hazirFayl) return;
-        p.url = hazirUrl;
-        p.blob = hazirFayl;
-      } else {
+        body = $("yazi").value.trim();
+        if (!body) return;
+      } else if (tip !== "sekil" && tip !== "video") {
+        return;
+      } else if (!hazirFayl) {
         return;
       }
-      paylasimlar.unshift(p);
-      dbYaz(p);
-      gorunus = { sehife:"ana", kanal:"" };
-      goster();
-      bagla();
+
+      yuklenir = true;
+      $("paylasDugme").disabled = true;
+      bildir(T[dil].yuklenir, 120000);
+      let path = null;
+      try {
+        let blob = null;
+        if (tip !== "post") {
+          blob = tip === "sekil" ? await kicilt(hazirFayl) : hazirFayl;
+          if (blob.size > MAX_FAYL) { bildir(T[dil].buyukFayl, 5000); return; }
+        }
+        const id = yeniId();
+        if (blob) {
+          path = uid + "/" + id + "." + uzanti(blob, hazirFayl);
+          const up = await sb.storage.from("media").upload(path, blob, { contentType: blob.type || hazirFayl.type, upsert: false });
+          if (up.error) { path = null; throw up.error; }
+        }
+        const ins = await sb.from("posts").insert({ id: id, author_id: uid, kind: tip, body: body, media_path: path });
+        if (ins.error) {
+          if (path) await sb.storage.from("media").remove([path]);
+          throw ins.error;
+        }
+        await yukle();
+        gorunus = { sehife:"ana", kanal:"", tab:"hamisi" };
+        goster();
+        bagla();
+        bildirGizle();
+      } catch (e) {
+        hata(e);
+      } finally {
+        yuklenir = false;
+        $("paylasDugme").disabled = false;
+      }
     }
 
     /* ---------- Başlanğıc ---------- */
+    function hashaGet() {
+      const h = location.hash;
+      if (h.indexOf("#post-") !== 0) return;
+      const el = document.getElementById(h.slice(1));
+      if (el) { el.scrollIntoView(); el.classList.add("vurgu"); }
+    }
+
     async function baslat() {
-      try {
-        await dbAc();
-        const kayitlar = await dbHamisi();
-        paylasimlar = kayitlar.map(function (r) {
-          r.url = r.blob ? URL.createObjectURL(r.blob) : "";
-          r.likes = r.likes || 0;
-          r.views = r.views || 0;
-          r.subs = r.subs || 0;
-          return r;
-        }).sort(function (a, b) { return b.tarix - a.tarix; });
-      } catch (e) {}
       tercume();
-      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      if (!sb) { yuklendi = true; goster(); bildir(T[dil].baglantiYox, 8000); return; }
+      try { await girisEt(); } catch (e) { hata(e); }
+      try { await profilYukle(); } catch (e) { hata(e); }
+      try { await yukle(); } catch (e) { hata(e); }
+      yuklendi = true;
+      tercume();
+      hashaGet();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) yenile(); });
     }
     baslat();
   </script>
