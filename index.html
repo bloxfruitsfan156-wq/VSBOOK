@@ -129,6 +129,24 @@
     .tab:hover { color:white; }
     .tab.aktiv { color:white; font-weight:bold; border-bottom-color:#dc2743; }
 
+    /* Admin nişanı və ban */
+    .rozetler { display:inline-flex; align-items:center; flex:none; }
+    .ust .rozetler { margin-left:-4px; }
+    .tik { display:inline-flex; vertical-align:middle; margin-left:4px; flex:none; }
+    .tik svg { width:1.05em; height:1.05em; }
+    .admin-qutu {
+      display:inline-flex; align-items:center; margin-left:6px; padding:1px 6px; border-radius:5px;
+      background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.35); vertical-align:middle; flex:none;
+    }
+    .admin-yazi {
+      font-size:10px; font-weight:bold; letter-spacing:.5px; font-family:Arial, sans-serif;
+      background:linear-gradient(90deg,#ff3b3b,#ff9f1a,#ffe14d,#3bd16f,#2ec5ff,#7a5cff,#ff4fd8);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .ban-dugme { border:none; border-radius:20px; padding:9px 18px; font-size:14px; font-weight:bold; background:#d62839; margin-left:8px; }
+    .ban-dugme.var { background:rgba(255,255,255,0.18); }
+    .ban-etiket { color:#ff8fa3; font-size:13px; margin-bottom:4px; }
+
     /* Profil şəkli */
     .avatar { overflow:hidden; }
     .avatar img, .post .avatar img { width:100%; height:100%; max-height:none; object-fit:cover; margin:0; border-radius:50%; background:none; display:block; }
@@ -408,7 +426,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
             statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil",
-            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
+            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", banla:"Banla", banAc:"Banı götür", banlanib:"Banlanıb", banlisan:"Sən banlanmısan. Paylaşım və şərh yaza bilməzsən.", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
             yuklenir:"Yüklənir…", girisYox:"Giriş hazırda mümkün deyil.", baglantiYox:"Serverə qoşulmaq mümkün olmadı." },
       ru: { ana:"Главная", yeni:"Новая публикация", ayarlar:"Настройки", sekil:"Фото", video:"Видео", post:"Пост",
             legv:"Отмена", paylas:"Опубликовать", dil:"Язык", bagla:"Закрыть", dusunce:"О чём думаешь?",
@@ -420,7 +438,7 @@
             kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
             statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
             silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить",
-            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
+            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", banla:"Забанить", banAc:"Разбанить", banlanib:"Забанен", banlisan:"Ты забанен. Нельзя публиковать и комментировать.", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
             yuklenir:"Загрузка…", girisYox:"Вход сейчас недоступен.", baglantiYox:"Не удалось подключиться к серверу." },
       tr: { ana:"Ana sayfa", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Fotoğraf", video:"Video", post:"Gönderi",
             legv:"İptal", paylas:"Paylaş", dil:"Dil", bagla:"Kapat", dusunce:"Ne düşünüyorsun?",
@@ -432,7 +450,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
             statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil",
-            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
+            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", banla:"Banla", banAc:"Banı kaldır", banlanib:"Banlı", banlisan:"Banlandın. Paylaşım ve yorum yapamazsın.", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
             yuklenir:"Yükleniyor…", girisYox:"Giriş şu anda mümkün değil.", baglantiYox:"Sunucuya bağlanılamadı." },
       en: { ana:"Home", yeni:"New post", ayarlar:"Settings", sekil:"Photo", video:"Video", post:"Post",
             legv:"Cancel", paylas:"Share", dil:"Language", bagla:"Close", dusunce:"What's on your mind?",
@@ -444,7 +462,7 @@
             kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
             statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
             silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete",
-            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
+            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", banla:"Ban", banAc:"Unban", banlanib:"Banned", banlisan:"You are banned. You can't post or comment.", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
             yuklenir:"Uploading…", girisYox:"Sign-in isn't available right now.", baglantiYox:"Couldn't connect to the server." }
     };
 
@@ -459,6 +477,8 @@
     let allComments = [], allCLikes = [];
     let acikYorumPost = null;
     let duzenlenen = null;
+    let adminler = new Set();                  // admin istifadəçi id-ləri
+    let banliler = new Set();                  // banlanmış id-lər (admin hamısını, istifadəçi yalnız özünü görür)
     let kanal = "";                            // mənim kanal adım
     let paylasimlar = [];                      // {id, authorId, author, tip, text, path, url}
     let allLikes = [], allViews = [], allSubs = [];
@@ -474,6 +494,28 @@
 
     function $(id) { return document.getElementById(id); }
     function sahibiyem(p) { return !!uid && p.authorId === uid; }
+    function adminMiyem() { return !!uid && adminler.has(uid); }
+    function banliMiyam() { return !!uid && banliler.has(uid); }
+
+    /* Mavi tik + rəngli ADMIN qutusu */
+    function rozetYarat(cid) {
+      if (!adminler.has(cid)) return null;
+      const k = document.createElement("span");
+      k.className = "rozetler";
+      const tk = document.createElement("span");
+      tk.className = "tik";
+      tk.title = "Verified";
+      tk.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const q = document.createElement("span");
+      q.className = "admin-qutu";
+      const y = document.createElement("span");
+      y.className = "admin-yazi";
+      y.textContent = "ADMIN";
+      q.appendChild(y);
+      k.appendChild(tk);
+      k.appendChild(q);
+      return k;
+    }
 
     function yeniId() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -565,7 +607,9 @@
         sb.from("subscriptions").select("channel_id, user_id, source_post_id"),
         sb.from("profiles").select("id, name, avatar_path"),
         sb.from("comments").select("id, post_id, user_id, body, pinned, created_at"),
-        sb.from("comment_likes").select("comment_id, user_id")
+        sb.from("comment_likes").select("comment_id, user_id"),
+        sb.from("admins").select("user_id"),
+        sb.from("bans").select("user_id")
       ]);
       if (q[0].error) throw q[0].error;
       if (q[4].error) throw q[4].error;
@@ -583,6 +627,8 @@
       allSubs = q[3].data || [];
       allComments = q[5].data || [];
       allCLikes = q[6].data || [];
+      adminler = new Set((q[7].data || []).map(x => x.user_id));
+      banliler = new Set((q[8].data || []).map(x => x.user_id));
     }
 
     async function yenile() {
@@ -654,6 +700,7 @@
 
     /* ---------- Kanal yaratmaq / adı dəyişmək ---------- */
     function yeniPaylasim() {
+      if (banliMiyam()) { bildir(T[dil].banlisan, 6000); return; }
       if (!kanal) {
         $("k1").classList.remove("gizli");
         $("k2").classList.add("gizli");
@@ -810,12 +857,14 @@
       adEl.className = "ad";
       adEl.textContent = p.author;
       ust.appendChild(adEl);
+      const rz = rozetYarat(p.authorId);
+      if (rz) ust.appendChild(rz);
 
       const postbas = document.createElement("div");
       postbas.className = "postbas";
       postbas.appendChild(ust);
 
-      if (sahibiyem(p)) {
+      if (sahibiyem(p) || adminMiyem()) {
         const sar = document.createElement("div");
         sar.className = "ucsar";
         const uc = document.createElement("button");
@@ -838,7 +887,7 @@
           acilan.classList.add("gizli");
           duzenAc(p);
         };
-        acilan.appendChild(duzenDugme);
+        if (sahibiyem(p)) acilan.appendChild(duzenDugme);
         acilan.appendChild(silDugme);
         uc.onclick = function (e) {
           e.stopPropagation();
@@ -950,6 +999,8 @@
         mel.className = "mel";
         const h = document.createElement("h2");
         h.textContent = ad;
+        const rzh = rozetYarat(cid);
+        if (rzh) h.appendChild(rzh);
         const hd = document.createElement("div");
         hd.className = "handle";
         hd.textContent = "@" + ad.toLowerCase().replace(/\s+/g, "");
@@ -959,8 +1010,22 @@
         say.dataset.sayi = hamisi.length;
         mel.appendChild(h);
         mel.appendChild(hd);
+        if (adminMiyem() && banliler.has(cid)) {
+          const be = document.createElement("div");
+          be.className = "ban-etiket";
+          be.textContent = "⛔ " + t.banlanib;
+          mel.appendChild(be);
+        }
         mel.appendChild(say);
         if (cid !== uid) mel.appendChild(abuneDugme(cid, null));
+        if (adminMiyem() && cid !== uid && !adminler.has(cid)) {
+          const bb = document.createElement("button");
+          const banli = banliler.has(cid);
+          bb.className = "ban-dugme" + (banli ? " var" : "");
+          bb.textContent = banli ? t.banAc : t.banla;
+          bb.onclick = function () { banToggle(cid, bb); };
+          mel.appendChild(bb);
+        }
         bas.appendChild(mel);
         s.appendChild(bas);
 
@@ -1044,6 +1109,7 @@
     async function avatarSecdi(input) {
       const f = input.files[0];
       input.value = "";
+      if (banliMiyam()) { bildir(T[dil].banlisan, 6000); return; }
       if (!f || !kanal || !lazim()) return;
       bildir(T[dil].yuklenir, 60000);
       let yol = null;
@@ -1116,6 +1182,8 @@
         ad.className = "yad";
         ad.textContent = profilAdi(c.user_id);
         ad.onclick = git;
+        const rzy = rozetYarat(c.user_id);
+        if (rzy) ad.appendChild(rzy);
         yg.appendChild(ad);
         const m = document.createElement("div");
         m.className = "ymetn";
@@ -1159,6 +1227,7 @@
     }
 
     async function yorumGonder() {
+      if (banliMiyam()) { bagla(); bildir(T[dil].banlisan, 6000); return; }
       if (!lazim()) return;
       if (!kanal) { bagla(); yeniPaylasim(); return; }
       const v = $("yorumInput").value.trim();
@@ -1222,6 +1291,24 @@
       } catch (e) { hata(e); }
     }
 
+    /* ---------- Admin: ban / banı götür ---------- */
+    async function banToggle(cid, btn) {
+      if (!lazim() || !adminMiyem()) return;
+      btn.disabled = true;
+      try {
+        if (banliler.has(cid)) {
+          const r = await sb.from("bans").delete().eq("user_id", cid);
+          if (r.error) throw r.error;
+          banliler.delete(cid);
+        } else {
+          const r = await sb.from("bans").insert({ user_id: cid });
+          if (r.error) throw r.error;
+          banliler.add(cid);
+        }
+        goster();
+      } catch (e) { hata(e); btn.disabled = false; }
+    }
+
     /* ---------- Paylaşımı redaktə etmək ---------- */
     function duzenAc(p) {
       duzenlenen = p.id;
@@ -1235,6 +1322,7 @@
 
     async function duzenTesdiq() {
       const p = paylasimlar.find(x => x.id === duzenlenen);
+      if (banliMiyam()) { bagla(); bildir(T[dil].banlisan, 6000); return; }
       if (!p || !sahibiyem(p) || !lazim()) return;
       const v = $("duzenYazi").value.trim();
       if (p.tip === "post" && !v) { $("duzenXeta").textContent = T[dil].bosOlmaz; return; }
@@ -1261,7 +1349,7 @@
       const id = silinecek;
       bagla();
       const p = paylasimlar.find(x => x.id === id);
-      if (!p || !sahibiyem(p) || !lazim()) return;
+      if (!p || !(sahibiyem(p) || adminMiyem()) || !lazim()) return;
       try {
         if (p.path) {
           const r = await sb.storage.from("media").remove([p.path]);
@@ -1437,6 +1525,7 @@
     }
 
     async function paylas() {
+      if (banliMiyam()) { bagla(); bildir(T[dil].banlisan, 6000); return; }
       if (yuklenir || !lazim()) return;
       let body = null;
       if (tip === "post") {
@@ -1519,6 +1608,7 @@
       yuklendi = true;
       tercume();
       hashaGet();
+      if (banliMiyam()) bildir(T[dil].banlisan, 8000);
       if (uid && !me.anonim && !kanal) kanalPencere(me.ad);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) yenile(); });
     }
