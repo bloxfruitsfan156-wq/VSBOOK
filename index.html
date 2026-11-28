@@ -147,6 +147,8 @@
     }
     .qat .gri { background:rgba(255,255,255,0.15); }
     .qat .qirmizi { background:#d62839; }
+    .qat .google { background:#fff; color:#222; }
+    .hesabDurum { color:rgba(255,255,255,0.8); font-size:14px; margin:0 0 4px; word-break:break-all; }
     .qat .sec-dil { background:rgba(255,255,255,0.1); border:2px solid transparent; font-weight:normal; }
     .qat .sec-dil.aktiv { border-color:#dc2743; font-weight:bold; }
     .qat .etiket { margin:12px 0 4px; color:rgba(255,255,255,0.7); }
@@ -225,7 +227,7 @@
       <h2 data-t="kanalYarat">Create your channel</h2>
       <p class="aciq" data-t="kanalAciqlama">Create your channel before sharing your first post.</p>
       <div id="k1">
-        <button class="dugme gri" disabled data-t="gmailIle">Sign in with Gmail (coming soon)</button>
+        <button class="dugme google" onclick="girisGoogle()" data-t="gmailIle">Sign in with Gmail</button>
         <button class="dugme" onclick="kanalAddim2()" data-t="gmailsiz">Sign up without Gmail</button>
         <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
       </div>
@@ -303,12 +305,29 @@
         <p class="etiket" data-t="kanalAdi">Channel name</p>
         <input type="text" id="adInput" maxlength="30" onchange="adDeyis(this.value)">
       </div>
+      <div id="hesabBlok">
+        <p class="etiket" data-t="hesab">Account</p>
+        <p id="hesabDurum" class="hesabDurum"></p>
+        <button id="googleDugme" class="dugme google" onclick="girisGoogle()" data-t="gmailIle">Sign in with Gmail</button>
+        <button id="cixisDugme" class="dugme gri" onclick="cixis()" data-t="cixis">Sign out</button>
+        <button class="dugme qirmizi" onclick="ac('hesabSilModal')" data-t="hesabSil">Delete account</button>
+      </div>
       <p class="etiket" data-t="dil">Language</p>
       <button class="sec-dil" data-dil="az" onclick="dilSec('az')">Azərbaycan dili</button>
       <button class="sec-dil" data-dil="ru" onclick="dilSec('ru')">Русский язык</button>
       <button class="sec-dil" data-dil="tr" onclick="dilSec('tr')">Türkçe</button>
       <button class="sec-dil" data-dil="en" onclick="dilSec('en')">English</button>
       <button class="dugme gri" onclick="bagla()" data-t="bagla">Close</button>
+    </div>
+  </div>
+
+  <!-- Hesabı silmək -->
+  <div id="hesabSilModal" class="qat gizli" onclick="qapat(event,'hesabSilModal')">
+    <div class="panel">
+      <h2 data-t="hesabSil">Delete account</h2>
+      <p class="aciq" data-t="hesabSilMetn">Your channel and all your posts, photos, videos, likes and subscriptions will be deleted permanently. This can't be undone.</p>
+      <button class="dugme qirmizi" onclick="hesabSilTesdiq()" data-t="hesabSilDugme">Delete my account</button>
+      <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
     </div>
   </div>
 
@@ -321,7 +340,7 @@
     const SUPABASE_URL = "https://hcuxvjlwypbkkzersous.supabase.co";
     const SUPABASE_KEY = "sb_publishable_aYBjBmgGC25UPmWYkME9eQ_ncIiFCDf";
     const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce" } })
       : null;
     const MAX_FAYL = 25 * 1024 * 1024;
 
@@ -332,7 +351,7 @@
             bos:"Hələ paylaşım yoxdur. Soldakı + düyməsi ilə ilk paylaşımı et.",
             paylasT:"Paylaş", kopyala:"Kopyala", kopyalandi:"Kopyalandı", eposta:"E-poçt", diger:"Digər", geri:"Geri",
             kanalYarat:"Kanal yarat", kanalAciqlama:"Paylaşım etmək üçün əvvəlcə kanalını yarat.",
-            gmailsiz:"Gmail-siz qeydiyyatdan keç", gmailIle:"Gmail ilə daxil ol (tezliklə)",
+            gmailsiz:"Gmail-siz qeydiyyatdan keç", gmailIle:"Gmail ilə daxil ol", hesab:"Hesab", qonaq:"Gmail-siz hesab (yalnız bu brauzerdə)", girisKimi:"Daxil olunub:", cixis:"Çıxış", hesabSil:"Hesabı sil", hesabSilDugme:"Hesabımı sil", hesabSilMetn:"Kanalın, bütün paylaşımların, şəkil və videoların, bəyənmələrin və abunələrin həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", hesabSilindi:"Hesab silindi.", gmailVar:"Bu Gmail artıq başqa hesaba bağlıdır.",
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
             statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil",
@@ -344,7 +363,7 @@
             bos:"Публикаций пока нет. Нажми + слева, чтобы создать первую.",
             paylasT:"Поделиться", kopyala:"Копировать", kopyalandi:"Скопировано", eposta:"Эл. почта", diger:"Ещё", geri:"Назад",
             kanalYarat:"Создать канал", kanalAciqlama:"Чтобы публиковать, сначала создай свой канал.",
-            gmailsiz:"Регистрация без Gmail", gmailIle:"Войти через Gmail (скоро)",
+            gmailsiz:"Регистрация без Gmail", gmailIle:"Войти через Gmail", hesab:"Аккаунт", qonaq:"Аккаунт без Gmail (только в этом браузере)", girisKimi:"Вы вошли как:", cixis:"Выйти", hesabSil:"Удалить аккаунт", hesabSilDugme:"Удалить мой аккаунт", hesabSilMetn:"Твой канал, все публикации, фото, видео, лайки и подписки будут удалены навсегда. Это нельзя отменить.", hesabSilindi:"Аккаунт удалён.", gmailVar:"Этот Gmail уже привязан к другому аккаунту.",
             kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
             statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
             silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить",
@@ -356,7 +375,7 @@
             bos:"Henüz paylaşım yok. İlk paylaşımını yapmak için soldaki + düğmesine bas.",
             paylasT:"Paylaş", kopyala:"Kopyala", kopyalandi:"Kopyalandı", eposta:"E-posta", diger:"Diğer", geri:"Geri",
             kanalYarat:"Kanal oluştur", kanalAciqlama:"Paylaşım yapmak için önce kanalını oluştur.",
-            gmailsiz:"Gmail olmadan kayıt ol", gmailIle:"Gmail ile giriş (yakında)",
+            gmailsiz:"Gmail olmadan kayıt ol", gmailIle:"Gmail ile giriş", hesab:"Hesap", qonaq:"Gmail'siz hesap (yalnızca bu tarayıcıda)", girisKimi:"Giriş yapıldı:", cixis:"Çıkış", hesabSil:"Hesabı sil", hesabSilDugme:"Hesabımı sil", hesabSilMetn:"Kanalın, tüm paylaşımların, fotoğraf ve videoların, beğenilerin ve aboneliklerin kalıcı olarak silinecek. Bu geri alınamaz.", hesabSilindi:"Hesap silindi.", gmailVar:"Bu Gmail zaten başka bir hesaba bağlı.",
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
             statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil",
@@ -368,7 +387,7 @@
             bos:"No posts yet. Tap + on the left to share your first one.",
             paylasT:"Share", kopyala:"Copy", kopyalandi:"Copied", eposta:"Email", diger:"More", geri:"Back",
             kanalYarat:"Create your channel", kanalAciqlama:"Create your channel before sharing your first post.",
-            gmailsiz:"Sign up without Gmail", gmailIle:"Sign in with Gmail (coming soon)",
+            gmailsiz:"Sign up without Gmail", gmailIle:"Sign in with Gmail", hesab:"Account", qonaq:"Guest account (this browser only)", girisKimi:"Signed in as:", cixis:"Sign out", hesabSil:"Delete account", hesabSilDugme:"Delete my account", hesabSilMetn:"Your channel and all your posts, photos, videos, likes and subscriptions will be deleted permanently. This can't be undone.", hesabSilindi:"Account deleted.", gmailVar:"This Gmail is already linked to another account.",
             kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
             statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
             silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete",
@@ -381,7 +400,8 @@
     function yaz(a, v) { try { localStorage.setItem(a, v); } catch (e) {} }
 
     let dil = oxu("vsbook-dil-v2") || "en";   // ilk dəfə İngilis dili
-    let uid = null;                            // mənim gizli kimliyim
+    let uid = null;                            // mənim kimliyim
+    let me = { email:"", anonim:true };
     let kanal = "";                            // mənim kanal adım
     let paylasimlar = [];                      // {id, authorId, author, tip, text, path, url}
     let allLikes = [], allViews = [], allSubs = [];
@@ -442,7 +462,14 @@
       document.querySelectorAll(".sec-dil").forEach(b => b.classList.toggle("aktiv", b.dataset.dil === dil));
       $("adInput").value = kanal;
       $("adBlok").classList.toggle("gizli", !kanal);
+      hesabYaz();
       goster();
+    }
+    function hesabYaz() {
+      $("hesabBlok").classList.toggle("gizli", !uid);
+      $("hesabDurum").textContent = me.anonim ? T[dil].qonaq : T[dil].girisKimi + " " + me.email;
+      $("googleDugme").classList.toggle("gizli", !me.anonim);
+      $("cixisDugme").classList.toggle("gizli", me.anonim);
     }
     function dilSec(d) { dil = d; yaz("vsbook-dil-v2", d); tercume(); }
 
@@ -452,10 +479,11 @@
     /* ---------- Giriş və məlumat yükləmək ---------- */
     async function girisEt() {
       const s = await sb.auth.getSession();
-      if (s.data && s.data.session) { uid = s.data.session.user.id; return; }
+      if (s.data && s.data.session) { uid = s.data.session.user.id; me = { email: s.data.session.user.email || "", anonim: !s.data.session.user.email }; return; }
       const r = await sb.auth.signInAnonymously();
       if (r.error) throw r.error;
       uid = r.data.user.id;
+      me = { email:"", anonim:true };
     }
 
     async function profilYukle() {
@@ -504,6 +532,51 @@
       gorunus = { sehife:"kanal", kanal:cid, tab:"hamisi" };
       goster();
       window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    /* ---------- Gmail ilə giriş, çıxış, hesabı silmək ---------- */
+    async function girisGoogle() {
+      if (!sb) { bildir(T[dil].baglantiYox, 5000); return; }
+      const redirectTo = location.origin + location.pathname;
+      try {
+        let r;
+        if (uid && me.anonim && kanal) {
+          // Kanalı olan qonaq hesabı Gmail-ə bağlayır (məlumatlar qalır)
+          r = await sb.auth.linkIdentity({ provider: "google", options: { redirectTo: redirectTo } });
+        } else {
+          r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo } });
+        }
+        if (r && r.error) throw r.error;
+      } catch (e) {
+        if (e && (e.code === "identity_already_exists" || /already/i.test(e.message || ""))) bildir(T[dil].gmailVar, 6000);
+        else hata(e);
+      }
+    }
+
+    async function cixis() {
+      if (!sb) return;
+      try { await sb.auth.signOut(); } catch (e) {}
+      location.reload();
+    }
+
+    async function hesabSilTesdiq() {
+      bagla();
+      if (!lazim()) return;
+      bildir(T[dil].yuklenir, 120000);
+      try {
+        const r = await sb.from("posts").select("media_path").eq("author_id", uid);
+        if (r.error) throw r.error;
+        const yollar = (r.data || []).map(x => x.media_path).filter(Boolean);
+        for (let i = 0; i < yollar.length; i += 100) {
+          const d = await sb.storage.from("media").remove(yollar.slice(i, i + 100));
+          if (d.error) throw d.error;
+        }
+        const f = await sb.rpc("delete_my_account");
+        if (f.error) throw f.error;
+        try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+        bildir(T[dil].hesabSilindi, 3000);
+        setTimeout(function () { location.reload(); }, 1200);
+      } catch (e) { hata(e); }
     }
 
     /* ---------- Kanal yaratmaq / adı dəyişmək ---------- */
@@ -952,7 +1025,7 @@
     }
 
     function bagla() {
-      ["kanalModal", "menyu", "hazirla", "paylasModal", "statModal", "silModal", "ayarlar"].forEach(id => $(id).classList.add("gizli"));
+      ["kanalModal", "menyu", "hazirla", "paylasModal", "statModal", "silModal", "hesabSilModal", "ayarlar"].forEach(id => $(id).classList.add("gizli"));
       $("yazi").value = "";
       $("onbaxis").innerHTML = "";
       $("yeniAd").value = "";
