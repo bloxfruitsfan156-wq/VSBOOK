@@ -175,6 +175,44 @@
     .yazSira input { flex:1; min-width:0; }
     .yazSira button { border:none; border-radius:12px; padding:0 16px; font-weight:bold; background:linear-gradient(45deg,#f09433,#dc2743,#bc1888); }
 
+    /* Reels */
+    .reels { position:fixed; inset:0; z-index:18; background:#000; }
+    .reelsSiyahi { height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; overscroll-behavior:contain; }
+    .reelsSiyahi::-webkit-scrollbar { display:none; }
+    .reelsSiyahi > .bos { padding-top:45vh; }
+    .reel { height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; justify-content:center; background:#000; }
+    .reelKutu { position:relative; width:100%; max-width:480px; height:100%; }
+    .reelKutu video { width:100%; height:100%; object-fit:contain; background:#000; display:block; }
+    .reels-geri, .reels-ses {
+      position:absolute; top:14px; z-index:3; width:44px; height:44px; border-radius:50%;
+      border:none; background:rgba(0,0,0,0.5); font-size:20px;
+    }
+    .reels-geri { left:14px; }
+    .reels-ses { right:14px; }
+    .reel-sag { position:absolute; right:10px; bottom:110px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:2; }
+    .reel-sag .avatar { width:48px; height:48px; }
+    .rpill { background:rgba(0,0,0,0.5); border:none; border-radius:22px; padding:10px 12px; font-size:15px; min-width:56px; }
+    .rpill:hover { background:rgba(255,255,255,0.25); }
+    .reel-alt { position:absolute; left:14px; right:86px; bottom:28px; z-index:2; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
+    .reel-ad { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-weight:bold; font-size:16px; }
+    .reel-ad .ad-ad { cursor:pointer; }
+    .reel-ad .abune { margin-left:0; padding:6px 14px; font-size:13px; }
+    .reel-bsl { margin-top:8px; font-size:14px; line-height:1.35; word-wrap:break-word; }
+    .reel-bx { margin-top:8px; font-size:13px; opacity:.85; }
+    .baxis-say { cursor:default; }
+    .baxis-say:hover { background:rgba(255,255,255,0.12); }
+    .reel-bx.baxis-say:hover { background:none; }
+    input[type=number] {
+      width:100%; background:rgba(255,255,255,0.1); color:white;
+      border:1px solid rgba(255,255,255,0.2); border-radius:12px;
+      padding:10px; font-size:16px; font-family:inherit;
+    }
+    .bxSira { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; justify-content:center; }
+    .bxSira button { border:none; border-radius:16px; padding:7px 12px; font-size:13px; background:rgba(255,255,255,0.15); }
+    .tik-dugme { border:none; border-radius:20px; padding:9px 18px; font-size:14px; font-weight:bold; background:#1d9bf0; margin-left:8px; margin-top:6px; }
+    .tik-dugme.var { background:rgba(255,255,255,0.18); }
+    .ban-dugme { margin-top:6px; }
+
     /* Pəncərələr */
     .qat {
       position:fixed; inset:0; z-index:20;
@@ -257,6 +295,7 @@
   <nav class="sol">
     <button class="nav" onclick="ana()"><span class="ikon">🏠</span><span class="yazi" data-t="ana">Home</span></button>
     <button class="nav plus" onclick="yeniPaylasim()"><span class="ikon">+</span><span class="yazi" data-t="yeni">New post</span></button>
+    <button class="nav" onclick="reelsAc()"><span class="ikon">🎞️</span><span class="yazi" data-t="reels">Reels</span></button>
     <button class="nav alt" onclick="ac('ayarlar')"><span class="ikon">⚙️</span><span class="yazi" data-t="ayarlar">Settings</span></button>
   </nav>
 
@@ -266,6 +305,13 @@
   </main>
 
   <button id="profilDugme" class="gizli" onclick="profilAc()"></button>
+
+  <!-- Reels -->
+  <div id="reelsModal" class="reels gizli">
+    <button class="reels-geri" onclick="reelsBagla()">✕</button>
+    <button id="reelsSes" class="reels-ses" onclick="reelsSesDeyis()">🔊</button>
+    <div id="reelsSiyahi" class="reelsSiyahi"></div>
+  </div>
 
   <div id="bildiris" class="gizli"></div>
 
@@ -345,6 +391,27 @@
         <button onclick="yorumGonder()" data-t="gonder">Send</button>
       </div>
       <button class="dugme gri" onclick="bagla()" data-t="bagla">Close</button>
+    </div>
+  </div>
+
+  <!-- Baxışı tənzimlə (yalnız admin) -->
+  <div id="baxisModal" class="qat gizli" onclick="qapat(event,'baxisModal')">
+    <div class="panel">
+      <h2 data-t="baxisAyar">Adjust views</h2>
+      <p class="aciq"><span data-t="realBaxis">Real views</span>: <b id="bxReal">0</b> · <span data-t="gosterilen">Shown</span>: <b id="bxGoster">0</b></p>
+      <input type="number" id="bxInput" min="0" max="2000000000" onkeydown="if(event.key==='Enter')baxisTesdiq()">
+      <div class="bxSira">
+        <button onclick="bxArt(100)">+100</button>
+        <button onclick="bxArt(1000)">+1K</button>
+        <button onclick="bxArt(10000)">+10K</button>
+        <button onclick="bxArt(100000)">+100K</button>
+        <button onclick="bxArt(-100)">−100</button>
+        <button onclick="bxArt(-1000)">−1K</button>
+      </div>
+      <p id="bxXeta" class="xeta"></p>
+      <button class="dugme" onclick="baxisTesdiq()" data-t="tetbiq">Apply</button>
+      <button class="dugme gri" onclick="baxisSifirla()" data-t="sifirla">Reset to real</button>
+      <button class="dugme gri" onclick="bagla()" data-t="legv">Cancel</button>
     </div>
   </div>
 
@@ -428,7 +495,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
             statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil",
-            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", banla:"Banla", banAc:"Banı götür", banlanib:"Banlanıb", banlisan:"Sən banlanmısan. Paylaşım və şərh yaza bilməzsən.", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
+            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", banla:"Banla", banAc:"Banı götür", banlanib:"Banlanıb", banlisan:"Sən banlanmısan. Paylaşım və şərh yaza bilməzsən.", reels:"Reels", reelsBos:"Hələ video yoxdur.", baxisAyar:"Baxışı tənzimlə", realBaxis:"Real baxış", gosterilen:"Göstərilən", tetbiq:"Tətbiq et", sifirla:"Realına qaytar", eded:"Düzgün rəqəm yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
             yuklenir:"Yüklənir…", girisYox:"Giriş hazırda mümkün deyil.", baglantiYox:"Serverə qoşulmaq mümkün olmadı." },
       ru: { ana:"Главная", yeni:"Новая публикация", ayarlar:"Настройки", sekil:"Фото", video:"Видео", post:"Пост",
             legv:"Отмена", paylas:"Опубликовать", dil:"Язык", bagla:"Закрыть", dusunce:"О чём думаешь?",
@@ -440,7 +507,7 @@
             kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
             statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
             silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить",
-            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", banla:"Забанить", banAc:"Разбанить", banlanib:"Забанен", banlisan:"Ты забанен. Нельзя публиковать и комментировать.", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
+            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", banla:"Забанить", banAc:"Разбанить", banlanib:"Забанен", banlisan:"Ты забанен. Нельзя публиковать и комментировать.", reels:"Reels", reelsBos:"Видео пока нет.", baxisAyar:"Настроить просмотры", realBaxis:"Реальные просмотры", gosterilen:"Показано", tetbiq:"Применить", sifirla:"Сбросить до реальных", eded:"Введи корректное число.", tikVer:"Дать галочку", tikAl:"Убрать галочку", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
             yuklenir:"Загрузка…", girisYox:"Вход сейчас недоступен.", baglantiYox:"Не удалось подключиться к серверу." },
       tr: { ana:"Ana sayfa", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Fotoğraf", video:"Video", post:"Gönderi",
             legv:"İptal", paylas:"Paylaş", dil:"Dil", bagla:"Kapat", dusunce:"Ne düşünüyorsun?",
@@ -452,7 +519,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
             statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil",
-            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", banla:"Banla", banAc:"Banı kaldır", banlanib:"Banlı", banlisan:"Banlandın. Paylaşım ve yorum yapamazsın.", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
+            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", banla:"Banla", banAc:"Banı kaldır", banlanib:"Banlı", banlisan:"Banlandın. Paylaşım ve yorum yapamazsın.", reels:"Reels", reelsBos:"Henüz video yok.", baxisAyar:"Görüntülenmeyi ayarla", realBaxis:"Gerçek görüntülenme", gosterilen:"Gösterilen", tetbiq:"Uygula", sifirla:"Gerçeğe döndür", eded:"Geçerli bir sayı yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
             yuklenir:"Yükleniyor…", girisYox:"Giriş şu anda mümkün değil.", baglantiYox:"Sunucuya bağlanılamadı." },
       en: { ana:"Home", yeni:"New post", ayarlar:"Settings", sekil:"Photo", video:"Video", post:"Post",
             legv:"Cancel", paylas:"Share", dil:"Language", bagla:"Close", dusunce:"What's on your mind?",
@@ -464,7 +531,7 @@
             kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
             statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
             silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete",
-            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", banla:"Ban", banAc:"Unban", banlanib:"Banned", banlisan:"You are banned. You can't post or comment.", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
+            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", banla:"Ban", banAc:"Unban", banlanib:"Banned", banlisan:"You are banned. You can't post or comment.", reels:"Reels", reelsBos:"No videos yet.", baxisAyar:"Adjust views", realBaxis:"Real views", gosterilen:"Shown", tetbiq:"Apply", sifirla:"Reset to real", eded:"Enter a valid number.", tikVer:"Give blue tick", tikAl:"Remove blue tick", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
             yuklenir:"Uploading…", girisYox:"Sign-in isn't available right now.", baglantiYox:"Couldn't connect to the server." }
     };
 
@@ -481,6 +548,8 @@
     let duzenlenen = null;
     let adminler = new Set();                  // admin istifadəçi id-ləri
     let banliler = new Set();                  // banlanmış id-lər (admin hamısını, istifadəçi yalnız özünü görür)
+    let dogrulananlar = new Set();             // admin tərəfindən mavi tik verilənlər
+    let baxisPost = null;
     let kanal = "";                            // mənim kanal adım
     let paylasimlar = [];                      // {id, authorId, author, tip, text, path, url}
     let allLikes = [], allViews = [], allSubs = [];
@@ -501,7 +570,7 @@
 
     /* Mavi tik + rəngli ADMIN qutusu */
     function rozetYarat(cid) {
-      if (!adminler.has(cid)) return null;
+      if (!adminler.has(cid) && !dogrulananlar.has(cid)) return null;
       const k = document.createElement("span");
       k.className = "rozetler";
       const tk = document.createElement("span");
@@ -515,7 +584,7 @@
       y.textContent = "ADMIN";
       q.appendChild(y);
       k.appendChild(tk);
-      k.appendChild(q);
+      if (adminler.has(cid)) k.appendChild(q);
       return k;
     }
 
@@ -600,10 +669,19 @@
       return (p && p.avatar_path && sb) ? sb.storage.from("media").getPublicUrl(p.avatar_path).data.publicUrl : "";
     }
 
+    async function postlariCek() {
+      let r = await sb.from("posts").select("id, author_id, kind, body, media_path, created_at, boost")
+        .order("created_at", { ascending:false }).limit(200);
+      if (r.error) {
+        r = await sb.from("posts").select("id, author_id, kind, body, media_path, created_at")
+          .order("created_at", { ascending:false }).limit(200);
+      }
+      return r;
+    }
+
     async function yukle() {
       const q = await Promise.all([
-        sb.from("posts").select("id, author_id, kind, body, media_path, created_at")
-          .order("created_at", { ascending:false }).limit(200),
+        postlariCek(),
         sb.from("likes").select("post_id, user_id"),
         sb.from("views").select("post_id, user_id"),
         sb.from("subscriptions").select("channel_id, user_id, source_post_id"),
@@ -611,7 +689,8 @@
         sb.from("comments").select("id, post_id, user_id, body, pinned, created_at"),
         sb.from("comment_likes").select("comment_id, user_id"),
         sb.from("admins").select("user_id"),
-        sb.from("bans").select("user_id")
+        sb.from("bans").select("user_id"),
+        sb.from("verified").select("user_id")
       ]);
       if (q[0].error) throw q[0].error;
       if (q[4].error) throw q[4].error;
@@ -620,7 +699,7 @@
       paylasimlar = (q[0].data || []).map(function (r) {
         return {
           id: r.id, authorId: r.author_id, author: profilAdi(r.author_id),
-          tip: r.kind, text: r.body || "", path: r.media_path || "",
+          tip: r.kind, text: r.body || "", path: r.media_path || "", boost: r.boost || 0,
           url: r.media_path ? sb.storage.from("media").getPublicUrl(r.media_path).data.publicUrl : ""
         };
       });
@@ -631,6 +710,7 @@
       allCLikes = q[6].data || [];
       adminler = new Set((q[7].data || []).map(x => x.user_id));
       banliler = new Set((q[8].data || []).map(x => x.user_id));
+      dogrulananlar = new Set((q[9].data || []).map(x => x.user_id));
     }
 
     async function yenile() {
@@ -648,6 +728,7 @@
     }
 
     function kanalAc(cid) {
+      reelsBagla();
       gorunus = { sehife:"kanal", kanal:cid, tab:"hamisi" };
       goster();
       window.scrollTo({ top:0, behavior:"smooth" });
@@ -890,6 +971,16 @@
           duzenAc(p);
         };
         if (sahibiyem(p)) acilan.appendChild(duzenDugme);
+        if (adminMiyem() && p.tip === "video") {
+          const bxD = document.createElement("button");
+          bxD.textContent = "🤖 " + t.baxisAyar;
+          bxD.onclick = function (e) {
+            e.stopPropagation();
+            acilan.classList.add("gizli");
+            baxisAc(p);
+          };
+          acilan.appendChild(bxD);
+        }
         acilan.appendChild(silDugme);
         uc.onclick = function (e) {
           e.stopPropagation();
@@ -941,6 +1032,14 @@
       yor.textContent = "💬 " + yorumSay(p.id);
       yor.onclick = function () { yorumAc(p); };
       eylem.appendChild(yor);
+
+      if (p.tip === "video") {
+        const bsy = document.createElement("span");
+        bsy.className = "pill baxis-say";
+        bsy.dataset.pid = p.id;
+        bsy.textContent = "👁 " + kisa(gorunenBaxis(p));
+        eylem.appendChild(bsy);
+      }
 
       if (sahibiyem(p)) {
         const st = document.createElement("button");
@@ -1027,6 +1126,14 @@
           bb.textContent = banli ? t.banAc : t.banla;
           bb.onclick = function () { banToggle(cid, bb); };
           mel.appendChild(bb);
+        }
+        if (adminMiyem() && cid !== uid && !adminler.has(cid) && profiller[cid]) {
+          const tb = document.createElement("button");
+          const dv = dogrulananlar.has(cid);
+          tb.className = "tik-dugme" + (dv ? " var" : "");
+          tb.textContent = dv ? "✔️ " + t.tikAl : "🔵 " + t.tikVer;
+          tb.onclick = function () { tikToggle(cid, tb); };
+          mel.appendChild(tb);
         }
         bas.appendChild(mel);
         s.appendChild(bas);
@@ -1293,6 +1400,267 @@
       } catch (e) { hata(e); }
     }
 
+    /* ---------- Baxış sayı (göstərilən = real + admin düzəlişi) ---------- */
+    function gorunenBaxis(p) { return Math.max(0, baxisSayi(p.id) + (p.boost || 0)); }
+    function kisa(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
+    function gorunenYenile() {
+      document.querySelectorAll(".baxis-say").forEach(el => {
+        const p = paylasimlar.find(x => x.id === el.dataset.pid);
+        if (p) el.textContent = "👁 " + kisa(gorunenBaxis(p));
+      });
+    }
+
+    async function baxisYaz(p) {
+      if (!uid || sahibiyem(p) || !sb) return;
+      if (baxisCehd.has(p.id) || allViews.some(v => v.post_id === p.id && v.user_id === uid)) return;
+      baxisCehd.add(p.id);
+      const r = await sb.from("views").insert({ post_id: p.id, user_id: uid });
+      if (!r.error) { allViews.push({ post_id: p.id, user_id: uid }); gorunenYenile(); }
+    }
+
+    /* ---------- Admin: baxışı tənzimlə və mavi tik ---------- */
+    function baxisAc(p) {
+      if (!adminMiyem()) return;
+      baxisPost = p.id;
+      $("bxReal").textContent = baxisSayi(p.id);
+      $("bxGoster").textContent = gorunenBaxis(p);
+      $("bxInput").value = gorunenBaxis(p);
+      $("bxXeta").textContent = "";
+      ac("baxisModal");
+    }
+
+    function bxArt(n) {
+      const v = parseInt($("bxInput").value || "0", 10) || 0;
+      $("bxInput").value = Math.max(0, Math.min(2000000000, v + n));
+    }
+
+    async function baxisYaddasha(p, boost) {
+      const r = await sb.rpc("admin_set_boost", { pid: p.id, val: boost });
+      if (r.error) throw r.error;
+      p.boost = boost;
+      gorunenYenile();
+    }
+
+    async function baxisTesdiq() {
+      const p = paylasimlar.find(x => x.id === baxisPost);
+      if (!p || !adminMiyem() || !lazim()) return;
+      const v = parseInt($("bxInput").value, 10);
+      if (isNaN(v) || v < 0) { $("bxXeta").textContent = T[dil].eded; return; }
+      try {
+        await baxisYaddasha(p, Math.min(v, 2000000000) - baxisSayi(p.id));
+        bagla();
+      } catch (e) { hata(e); }
+    }
+
+    async function baxisSifirla() {
+      const p = paylasimlar.find(x => x.id === baxisPost);
+      if (!p || !adminMiyem() || !lazim()) return;
+      try {
+        await baxisYaddasha(p, 0);
+        bagla();
+      } catch (e) { hata(e); }
+    }
+
+    async function tikToggle(cid, btn) {
+      if (!lazim() || !adminMiyem()) return;
+      btn.disabled = true;
+      try {
+        if (dogrulananlar.has(cid)) {
+          const r = await sb.from("verified").delete().eq("user_id", cid);
+          if (r.error) throw r.error;
+          dogrulananlar.delete(cid);
+        } else {
+          const r = await sb.from("verified").insert({ user_id: cid });
+          if (r.error) throw r.error;
+          dogrulananlar.add(cid);
+        }
+        goster();
+      } catch (e) { hata(e); btn.disabled = false; }
+    }
+
+    /* ---------- Reels (TikTok kimi şaquli video axını) ---------- */
+    let reelSusdur = false;
+    let reelObs = null, reelYuk = null;
+
+    function sesIkon() { $("reelsSes").textContent = reelSusdur ? "🔇" : "🔊"; }
+    function reelsSesDeyis() {
+      reelSusdur = !reelSusdur;
+      document.querySelectorAll("#reelsSiyahi video").forEach(v => { v.muted = reelSusdur; });
+      sesIkon();
+    }
+
+    function reelAktiv(el, aktiv) {
+      const v = el.querySelector("video");
+      if (!v) return;
+      if (!aktiv) { v.pause(); return; }
+      if (!v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+      v.muted = reelSusdur;
+      const pr = v.play();
+      if (pr && pr.catch) {
+        pr.catch(function () {
+          reelSusdur = true;
+          sesIkon();
+          v.muted = true;
+          const p2 = v.play();
+          if (p2 && p2.catch) p2.catch(function () {});
+        });
+      }
+      const p = paylasimlar.find(x => x.id === el.dataset.pid);
+      if (p) baxisYaz(p);
+    }
+
+    function reelYarat(p) {
+      const t = T[dil];
+      const r = document.createElement("div");
+      r.className = "reel";
+      r.dataset.pid = p.id;
+      const kutu = document.createElement("div");
+      kutu.className = "reelKutu";
+
+      const v = document.createElement("video");
+      v.loop = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.preload = "none";
+      v.muted = reelSusdur;
+      v.dataset.src = p.url;
+      v.onclick = function () {
+        if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else v.pause();
+      };
+      kutu.appendChild(v);
+
+      const sag = document.createElement("div");
+      sag.className = "reel-sag";
+      const av = avatarYarat(p.authorId, p.author);
+      av.style.cursor = "pointer";
+      av.onclick = function () { kanalAc(p.authorId); };
+      sag.appendChild(av);
+
+      const beyen = document.createElement("button");
+      beyen.className = "rpill";
+      beyen.textContent = (beyendim(p.id) ? "❤️ " : "🤍 ") + beyenSay(p.id);
+      beyen.onclick = function () { beyenToggle(p, beyen); };
+      sag.appendChild(beyen);
+
+      const yor = document.createElement("button");
+      yor.className = "rpill yorum-pill";
+      yor.dataset.pid = p.id;
+      yor.textContent = "💬 " + yorumSay(p.id);
+      yor.onclick = function () { yorumAc(p); };
+      sag.appendChild(yor);
+
+      const pay = document.createElement("button");
+      pay.className = "rpill";
+      pay.textContent = "↗";
+      pay.title = t.paylasT;
+      pay.onclick = function () { paylasAc(p); };
+      sag.appendChild(pay);
+
+      if (adminMiyem()) {
+        const bot = document.createElement("button");
+        bot.className = "rpill";
+        bot.textContent = "🤖";
+        bot.title = t.baxisAyar;
+        bot.onclick = function () { baxisAc(p); };
+        sag.appendChild(bot);
+      }
+      kutu.appendChild(sag);
+
+      const alt = document.createElement("div");
+      alt.className = "reel-alt";
+      const ad = document.createElement("div");
+      ad.className = "reel-ad";
+      const adYaz = document.createElement("span");
+      adYaz.className = "ad-ad";
+      adYaz.textContent = p.author;
+      adYaz.onclick = function () { kanalAc(p.authorId); };
+      ad.appendChild(adYaz);
+      const rz = rozetYarat(p.authorId);
+      if (rz) ad.appendChild(rz);
+      if (p.authorId !== uid) ad.appendChild(abuneDugme(p.authorId, p.id));
+      alt.appendChild(ad);
+      if (p.text) {
+        const bsl = document.createElement("div");
+        bsl.className = "reel-bsl";
+        bsl.textContent = p.text;
+        alt.appendChild(bsl);
+      }
+      const bx = document.createElement("div");
+      bx.className = "reel-bx baxis-say";
+      bx.dataset.pid = p.id;
+      bx.textContent = "👁 " + kisa(gorunenBaxis(p));
+      alt.appendChild(bx);
+      kutu.appendChild(alt);
+
+      r.appendChild(kutu);
+      return r;
+    }
+
+    function reelsAc() {
+      const kab = $("reelsSiyahi");
+      kab.innerHTML = "";
+      if (reelObs) reelObs.disconnect();
+      if (reelYuk) reelYuk.disconnect();
+      $("reelsModal").classList.remove("gizli");
+      document.body.style.overflow = "hidden";
+      sesIkon();
+      const liste = paylasimlar.filter(p => p.tip === "video" && p.url).slice(0, 40);
+      if (liste.length === 0) {
+        const b = document.createElement("div");
+        b.className = "bos";
+        b.textContent = T[dil].reelsBos;
+        kab.appendChild(b);
+        return;
+      }
+      reelYuk = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          const v = e.target.querySelector("video");
+          if (v && !v.getAttribute("src") && v.dataset.src) v.src = v.dataset.src;
+        });
+      }, { root: kab, rootMargin: "100% 0px 100% 0px" });
+      reelObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { reelAktiv(e.target, e.isIntersecting && e.intersectionRatio >= 0.6); });
+      }, { root: kab, threshold: [0, 0.6, 1] });
+      liste.forEach(function (p) {
+        const el = reelYarat(p);
+        kab.appendChild(el);
+        reelYuk.observe(el);
+        reelObs.observe(el);
+      });
+      kab.scrollTop = 0;
+      abuneYenile();
+    }
+
+    function reelsBagla() {
+      const m = $("reelsModal");
+      if (m.classList.contains("gizli")) return;
+      if (reelObs) reelObs.disconnect();
+      if (reelYuk) reelYuk.disconnect();
+      const kab = $("reelsSiyahi");
+      kab.querySelectorAll("video").forEach(v => { v.pause(); v.removeAttribute("src"); });
+      kab.innerHTML = "";
+      m.classList.add("gizli");
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if ($("reelsModal").classList.contains("gizli")) return;
+      if (document.querySelector(".qat:not(.gizli)")) return;
+      const tg = e.target && e.target.tagName;
+      if (tg === "INPUT" || tg === "TEXTAREA") return;
+      const kab = $("reelsSiyahi");
+      if (e.key === "ArrowDown") { e.preventDefault(); kab.scrollBy({ top: kab.clientHeight, behavior: "smooth" }); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); kab.scrollBy({ top: -kab.clientHeight, behavior: "smooth" }); }
+      else if (e.key === "Escape") reelsBagla();
+    });
+
     /* ---------- Admin: ban / banı götür ---------- */
     async function banToggle(cid, btn) {
       if (!lazim() || !adminMiyem()) return;
@@ -1341,7 +1709,7 @@
 
     /* ---------- Statistika və silmək ---------- */
     function statAc(p) {
-      $("stBaxis").textContent = baxisSayi(p.id);
+      $("stBaxis").textContent = gorunenBaxis(p);
       $("stBeyen").textContent = beyenSay(p.id);
       $("stAbune").textContent = postAbune(p.id);
       ac("statModal");
@@ -1481,7 +1849,7 @@
     }
 
     function bagla() {
-      ["kanalModal", "menyu", "hazirla", "paylasModal", "statModal", "silModal", "hesabSilModal", "yorumModal", "duzenModal", "ayarlar"].forEach(id => $(id).classList.add("gizli"));
+      ["kanalModal", "menyu", "hazirla", "paylasModal", "statModal", "silModal", "hesabSilModal", "yorumModal", "duzenModal", "baxisModal", "ayarlar"].forEach(id => $(id).classList.add("gizli"));
       $("yazi").value = "";
       $("onbaxis").innerHTML = "";
       $("yeniAd").value = "";
@@ -1494,6 +1862,7 @@
       silinecek = null;
       acikYorumPost = null;
       duzenlenen = null;
+      baxisPost = null;
     }
 
     /* Şəkli yükləməzdən əvvəl kiçildir (yer qənaəti) */
