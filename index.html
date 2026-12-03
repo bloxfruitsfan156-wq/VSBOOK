@@ -207,6 +207,9 @@
       border:1px solid rgba(255,255,255,0.2); border-radius:12px;
       padding:10px; font-size:16px; font-family:inherit;
     }
+    .bxBlok { text-align:left; margin:10px 0; }
+    .bxBaslik { font-weight:bold; margin-bottom:2px; }
+    .bxReal { color:rgba(255,255,255,0.75); font-size:13px; margin:0 0 6px; }
     .bxSira { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; justify-content:center; }
     .bxSira button { border:none; border-radius:16px; padding:7px 12px; font-size:13px; background:rgba(255,255,255,0.15); }
     .tik-dugme { border:none; border-radius:20px; padding:9px 18px; font-size:14px; font-weight:bold; background:#1d9bf0; margin-left:8px; margin-top:6px; }
@@ -414,20 +417,33 @@
     </div>
   </div>
 
-  <!-- Baxışı tənzimlə (yalnız admin) -->
+  <!-- Admin alət (yalnız admin): baxış, bəyənmə, abunəçi -->
   <div id="baxisModal" class="qat gizli" onclick="qapat(event,'baxisModal')">
     <div class="panel">
-      <h2 data-t="baxisAyar">Adjust views</h2>
-      <p class="aciq"><span data-t="realBaxis">Real views</span>: <b id="bxReal">0</b> · <span data-t="gosterilen">Shown</span>: <b id="bxGoster">0</b></p>
-      <input type="number" id="bxInput" min="0" max="2000000000" onkeydown="if(event.key==='Enter')baxisTesdiq()">
-      <div class="bxSira">
-        <button onclick="bxArt(100)">+100</button>
-        <button onclick="bxArt(1000)">+1K</button>
-        <button onclick="bxArt(10000)">+10K</button>
-        <button onclick="bxArt(100000)">+100K</button>
-        <button onclick="bxArt(-100)">−100</button>
-        <button onclick="bxArt(-1000)">−1K</button>
+      <h2 data-t="adminAlet">Admin tool</h2>
+      <p class="aciq" style="margin-bottom:4px">🤖 <b id="bxAd"></b></p>
+
+      <div class="bxBlok">
+        <div class="bxBaslik">👁 <span data-t="baxis">Views</span></div>
+        <p class="bxReal"><span data-t="realSay">Real</span>: <b id="bxR1">0</b> · <span data-t="gosterilen">Shown</span>: <b id="bxG1">0</b></p>
+        <input type="number" id="bxV" min="0" max="2000000000">
+        <div class="bxSira" data-hedef="bxV"></div>
       </div>
+
+      <div class="bxBlok">
+        <div class="bxBaslik">❤️ <span data-t="beyenme">Likes</span></div>
+        <p class="bxReal"><span data-t="realSay">Real</span>: <b id="bxR2">0</b> · <span data-t="gosterilen">Shown</span>: <b id="bxG2">0</b></p>
+        <input type="number" id="bxL" min="0" max="2000000000">
+        <div class="bxSira" data-hedef="bxL"></div>
+      </div>
+
+      <div class="bxBlok">
+        <div class="bxBaslik">👥 <span data-t="abuneAdmin">Subscribers</span></div>
+        <p class="bxReal"><span data-t="realSay">Real</span>: <b id="bxR3">0</b> · <span data-t="gosterilen">Shown</span>: <b id="bxG3">0</b></p>
+        <input type="number" id="bxS" min="0" max="2000000000">
+        <div class="bxSira" data-hedef="bxS"></div>
+      </div>
+
       <p id="bxXeta" class="xeta"></p>
       <button class="dugme" onclick="baxisTesdiq()" data-t="tetbiq">Apply</button>
       <button class="dugme gri" onclick="baxisSifirla()" data-t="sifirla">Reset to real</button>
@@ -525,7 +541,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş ola bilməz.",
             statistika:"Paylaşımın statistikası", baxis:"Baxış", beyenme:"Bəyənmə", abuneOlan:"Bu paylaşımdan abunə olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım həmişəlik silinəcək. Bunu geri qaytarmaq olmaz.", sil:"Sil",
-            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", banla:"Banla", banAc:"Banı götür", banlanib:"Banlanıb", banlisan:"Sən banlanmısan. Paylaşım və şərh yaza bilməzsən.", reels:"Reels", reelsBos:"Hələ video yoxdur.", baxisAyar:"Baxışı tənzimlə", realBaxis:"Real baxış", gosterilen:"Göstərilən", tetbiq:"Tətbiq et", sifirla:"Realına qaytar", eded:"Düzgün rəqəm yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", kesfet:"Kəşf et", ytAc:"YouTube-da aç", dahaCox:"Daha çox göstər", ytBaslik:"YouTube videoları (admin)", ytAciq:"Hər sətirdə bir YouTube linki yapışdır.", ytElave:"Əlavə et", ytNetice:"Əlavə edildi", ytKecildi:"keçildi", ytSiyahi:"Əlavə olunanlar", ytBos:"Link tapılmadı.", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
+            yorumlar:"Şərhlər", yorumYaz:"Şərh yaz…", gonder:"Göndər", sabitle:"Şərhi sabitlə", sabitiSil:"Sabitləməni ləğv et", yorumSil:"Şərhi sil", sabitlenib:"Sabitlənib", yorumBos:"Hələ şərh yoxdur. İlk şərhi sən yaz.", avatarDeyis:"Profil şəklini dəyiş", duzenle:"Paylaşımı redaktə et", kaydet:"Yadda saxla", basliqYaz:"Başlıq əlavə et…", bosOlmaz:"Mətn boş ola bilməz.", banla:"Banla", banAc:"Banı götür", banlanib:"Banlanıb", banlisan:"Sən banlanmısan. Paylaşım və şərh yaza bilməzsən.", reels:"Reels", reelsBos:"Hələ video yoxdur.", baxisAyar:"Baxışı tənzimlə", realBaxis:"Real baxış", gosterilen:"Göstərilən", tetbiq:"Tətbiq et", sifirla:"Realına qaytar", eded:"Düzgün rəqəm yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", kesfet:"Kəşf et", ytAc:"YouTube-da aç", dahaCox:"Daha çox göstər", ytBaslik:"YouTube videoları (admin)", ytAciq:"Hər sətirdə bir YouTube linki yapışdır.", ytElave:"Əlavə et", ytNetice:"Əlavə edildi", ytKecildi:"keçildi", ytSiyahi:"Əlavə olunanlar", ytBos:"Link tapılmadı.", adminAlet:"Admin alət", abuneAdmin:"Abunəçilər", realSay:"Real", adVar:"Bu kanal adı artıq var.", xeta:"Xəta baş verdi", buyukFayl:"Fayl çox böyükdür (ən çox 25 MB).",
             yuklenir:"Yüklənir…", girisYox:"Giriş hazırda mümkün deyil.", baglantiYox:"Serverə qoşulmaq mümkün olmadı." },
       ru: { ana:"Главная", yeni:"Новая публикация", ayarlar:"Настройки", sekil:"Фото", video:"Видео", post:"Пост",
             legv:"Отмена", paylas:"Опубликовать", dil:"Язык", bagla:"Закрыть", dusunce:"О чём думаешь?",
@@ -537,7 +553,7 @@
             kanalAdiSec:"Введи название канала", adBos:"Название канала не может быть пустым.",
             statistika:"Статистика публикации", baxis:"Просмотры", beyenme:"Лайки", abuneOlan:"Подписались с этой публикации",
             silBasliq:"Удалить публикацию", silMetn:"Публикация будет удалена навсегда. Это нельзя отменить.", sil:"Удалить",
-            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", banla:"Забанить", banAc:"Разбанить", banlanib:"Забанен", banlisan:"Ты забанен. Нельзя публиковать и комментировать.", reels:"Reels", reelsBos:"Видео пока нет.", baxisAyar:"Настроить просмотры", realBaxis:"Реальные просмотры", gosterilen:"Показано", tetbiq:"Применить", sifirla:"Сбросить до реальных", eded:"Введи корректное число.", tikVer:"Дать галочку", tikAl:"Убрать галочку", kesfet:"Обзор", ytAc:"Открыть на YouTube", dahaCox:"Показать ещё", ytBaslik:"Видео YouTube (админ)", ytAciq:"Вставь по одной ссылке YouTube в строке.", ytElave:"Добавить", ytNetice:"Добавлено", ytKecildi:"пропущено", ytSiyahi:"Добавленные", ytBos:"Ссылки не найдены.", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
+            yorumlar:"Комментарии", yorumYaz:"Написать комментарий…", gonder:"Отправить", sabitle:"Закрепить комментарий", sabitiSil:"Открепить", yorumSil:"Удалить комментарий", sabitlenib:"Закреплено", yorumBos:"Комментариев пока нет. Напиши первый.", avatarDeyis:"Сменить фото профиля", duzenle:"Редактировать публикацию", kaydet:"Сохранить", basliqYaz:"Добавить подпись…", bosOlmaz:"Текст не может быть пустым.", banla:"Забанить", banAc:"Разбанить", banlanib:"Забанен", banlisan:"Ты забанен. Нельзя публиковать и комментировать.", reels:"Reels", reelsBos:"Видео пока нет.", baxisAyar:"Настроить просмотры", realBaxis:"Реальные просмотры", gosterilen:"Показано", tetbiq:"Применить", sifirla:"Сбросить до реальных", eded:"Введи корректное число.", tikVer:"Дать галочку", tikAl:"Убрать галочку", kesfet:"Обзор", ytAc:"Открыть на YouTube", dahaCox:"Показать ещё", ytBaslik:"Видео YouTube (админ)", ytAciq:"Вставь по одной ссылке YouTube в строке.", ytElave:"Добавить", ytNetice:"Добавлено", ytKecildi:"пропущено", ytSiyahi:"Добавленные", ytBos:"Ссылки не найдены.", adminAlet:"Админ-инструмент", abuneAdmin:"Подписчики", realSay:"Реально", adVar:"Это название канала уже занято.", xeta:"Произошла ошибка", buyukFayl:"Файл слишком большой (максимум 25 МБ).",
             yuklenir:"Загрузка…", girisYox:"Вход сейчас недоступен.", baglantiYox:"Не удалось подключиться к серверу." },
       tr: { ana:"Ana sayfa", yeni:"Yeni paylaşım", ayarlar:"Ayarlar", sekil:"Fotoğraf", video:"Video", post:"Gönderi",
             legv:"İptal", paylas:"Paylaş", dil:"Dil", bagla:"Kapat", dusunce:"Ne düşünüyorsun?",
@@ -549,7 +565,7 @@
             kanalAdiSec:"Kanalının adını yaz", adBos:"Kanal adı boş olamaz.",
             statistika:"Paylaşım istatistikleri", baxis:"Görüntülenme", beyenme:"Beğeni", abuneOlan:"Bu paylaşımdan abone olan",
             silBasliq:"Paylaşımı sil", silMetn:"Bu paylaşım kalıcı olarak silinecek. Bu geri alınamaz.", sil:"Sil",
-            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", banla:"Banla", banAc:"Banı kaldır", banlanib:"Banlı", banlisan:"Banlandın. Paylaşım ve yorum yapamazsın.", reels:"Reels", reelsBos:"Henüz video yok.", baxisAyar:"Görüntülenmeyi ayarla", realBaxis:"Gerçek görüntülenme", gosterilen:"Gösterilen", tetbiq:"Uygula", sifirla:"Gerçeğe döndür", eded:"Geçerli bir sayı yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", kesfet:"Keşfet", ytAc:"YouTube'da aç", dahaCox:"Daha fazla göster", ytBaslik:"YouTube videoları (admin)", ytAciq:"Her satıra bir YouTube linki yapıştır.", ytElave:"Ekle", ytNetice:"Eklendi", ytKecildi:"atlandı", ytSiyahi:"Eklenenler", ytBos:"Link bulunamadı.", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
+            yorumlar:"Yorumlar", yorumYaz:"Yorum yaz…", gonder:"Gönder", sabitle:"Yorumu sabitle", sabitiSil:"Sabitlemeyi kaldır", yorumSil:"Yorumu sil", sabitlenib:"Sabitlendi", yorumBos:"Henüz yorum yok. İlk yorumu sen yaz.", avatarDeyis:"Profil fotoğrafını değiştir", duzenle:"Paylaşımı düzenle", kaydet:"Kaydet", basliqYaz:"Açıklama ekle…", bosOlmaz:"Metin boş olamaz.", banla:"Banla", banAc:"Banı kaldır", banlanib:"Banlı", banlisan:"Banlandın. Paylaşım ve yorum yapamazsın.", reels:"Reels", reelsBos:"Henüz video yok.", baxisAyar:"Görüntülenmeyi ayarla", realBaxis:"Gerçek görüntülenme", gosterilen:"Gösterilen", tetbiq:"Uygula", sifirla:"Gerçeğe döndür", eded:"Geçerli bir sayı yaz.", tikVer:"Mavi tik ver", tikAl:"Mavi tiki al", kesfet:"Keşfet", ytAc:"YouTube'da aç", dahaCox:"Daha fazla göster", ytBaslik:"YouTube videoları (admin)", ytAciq:"Her satıra bir YouTube linki yapıştır.", ytElave:"Ekle", ytNetice:"Eklendi", ytKecildi:"atlandı", ytSiyahi:"Eklenenler", ytBos:"Link bulunamadı.", adminAlet:"Admin aracı", abuneAdmin:"Aboneler", realSay:"Gerçek", adVar:"Bu kanal adı zaten var.", xeta:"Bir hata oluştu", buyukFayl:"Dosya çok büyük (en fazla 25 MB).",
             yuklenir:"Yükleniyor…", girisYox:"Giriş şu anda mümkün değil.", baglantiYox:"Sunucuya bağlanılamadı." },
       en: { ana:"Home", yeni:"New post", ayarlar:"Settings", sekil:"Photo", video:"Video", post:"Post",
             legv:"Cancel", paylas:"Share", dil:"Language", bagla:"Close", dusunce:"What's on your mind?",
@@ -561,7 +577,7 @@
             kanalAdiSec:"Enter your channel name", adBos:"Channel name can't be empty.",
             statistika:"Post statistics", baxis:"Views", beyenme:"Likes", abuneOlan:"Subscribers from this post",
             silBasliq:"Delete post", silMetn:"This post will be deleted permanently. This can't be undone.", sil:"Delete",
-            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", banla:"Ban", banAc:"Unban", banlanib:"Banned", banlisan:"You are banned. You can't post or comment.", reels:"Reels", reelsBos:"No videos yet.", baxisAyar:"Adjust views", realBaxis:"Real views", gosterilen:"Shown", tetbiq:"Apply", sifirla:"Reset to real", eded:"Enter a valid number.", tikVer:"Give blue tick", tikAl:"Remove blue tick", kesfet:"Discover", ytAc:"Open on YouTube", dahaCox:"Show more", ytBaslik:"YouTube videos (admin)", ytAciq:"Paste one YouTube link per line.", ytElave:"Add", ytNetice:"Added", ytKecildi:"skipped", ytSiyahi:"Added videos", ytBos:"No links found.", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
+            yorumlar:"Comments", yorumYaz:"Add a comment…", gonder:"Send", sabitle:"Pin comment", sabitiSil:"Unpin comment", yorumSil:"Delete comment", sabitlenib:"Pinned", yorumBos:"No comments yet. Be the first to comment.", avatarDeyis:"Change profile picture", duzenle:"Edit post", kaydet:"Save", basliqYaz:"Add a caption…", bosOlmaz:"Text can't be empty.", banla:"Ban", banAc:"Unban", banlanib:"Banned", banlisan:"You are banned. You can't post or comment.", reels:"Reels", reelsBos:"No videos yet.", baxisAyar:"Adjust views", realBaxis:"Real views", gosterilen:"Shown", tetbiq:"Apply", sifirla:"Reset to real", eded:"Enter a valid number.", tikVer:"Give blue tick", tikAl:"Remove blue tick", kesfet:"Discover", ytAc:"Open on YouTube", dahaCox:"Show more", ytBaslik:"YouTube videos (admin)", ytAciq:"Paste one YouTube link per line.", ytElave:"Add", ytNetice:"Added", ytKecildi:"skipped", ytSiyahi:"Added videos", ytBos:"No links found.", adminAlet:"Admin tool", abuneAdmin:"Subscribers", realSay:"Real", adVar:"This channel name is already taken.", xeta:"Something went wrong", buyukFayl:"File is too large (max 25 MB).",
             yuklenir:"Uploading…", girisYox:"Sign-in isn't available right now.", baglantiYox:"Couldn't connect to the server." },
       es: { ana:"Inicio", yeni:"Nueva publicación", ayarlar:"Ajustes",
             sekil:"Foto", video:"Vídeo", post:"Texto",
@@ -591,7 +607,7 @@
             ytAc:"Abrir en YouTube", dahaCox:"Mostrar más", ytBaslik:"Vídeos de YouTube (admin)",
             ytAciq:"Pega un enlace de YouTube por línea.", ytElave:"Añadir", ytNetice:"Añadidos",
             ytKecildi:"omitidos", ytSiyahi:"Vídeos añadidos", ytBos:"No se encontraron enlaces.",
-            adVar:"Este nombre de canal ya está en uso.", xeta:"Algo salió mal", buyukFayl:"El archivo es demasiado grande (máx. 25 MB).",
+            adminAlet:"Herramienta de admin", abuneAdmin:"Suscriptores", realSay:"Real", adVar:"Este nombre de canal ya está en uso.", xeta:"Algo salió mal", buyukFayl:"El archivo es demasiado grande (máx. 25 MB).",
             yuklenir:"Cargando…", girisYox:"El inicio de sesión no está disponible ahora.", baglantiYox:"No se pudo conectar con el servidor." },
       fr: { ana:"Accueil", yeni:"Nouvelle publication", ayarlar:"Paramètres",
             sekil:"Photo", video:"Vidéo", post:"Texte",
@@ -621,7 +637,7 @@
             ytAc:"Ouvrir sur YouTube", dahaCox:"Afficher plus", ytBaslik:"Vidéos YouTube (admin)",
             ytAciq:"Colle un lien YouTube par ligne.", ytElave:"Ajouter", ytNetice:"Ajoutées",
             ytKecildi:"ignorées", ytSiyahi:"Vidéos ajoutées", ytBos:"Aucun lien trouvé.",
-            adVar:"Ce nom de chaîne est déjà pris.", xeta:"Une erreur s'est produite", buyukFayl:"Le fichier est trop volumineux (25 Mo max).",
+            adminAlet:"Outil admin", abuneAdmin:"Abonnés", realSay:"Réel", adVar:"Ce nom de chaîne est déjà pris.", xeta:"Une erreur s'est produite", buyukFayl:"Le fichier est trop volumineux (25 Mo max).",
             yuklenir:"Chargement…", girisYox:"La connexion n'est pas disponible pour le moment.", baglantiYox:"Impossible de se connecter au serveur." }
     };
     /* Çatışmayan açar olsa İngilis dilindəki mətn göstərilir */
@@ -645,6 +661,7 @@
     let kesfetler = [];                        // admin tərəfindən əlavə olunan YouTube videoları
     let kesfetGoster = 10;
     let kanal = "";                            // mənim kanal adım
+    let postMap = {};                          // id -> paylaşım
     let paylasimlar = [];                      // {id, authorId, author, tip, text, path, url}
     let allLikes = [], allViews = [], allSubs = [];
     let yuklendi = false;
@@ -691,11 +708,11 @@
     }
 
     /* ---------- Sayğaclar ---------- */
-    function beyenSay(pid) { return allLikes.filter(x => x.post_id === pid).length; }
+    function beyenSay(pid) { const p = postMap[pid]; return Math.max(0, allLikes.filter(x => x.post_id === pid).length + (p ? (p.likeBoost || 0) : 0)); }
     function beyendim(pid) { return allLikes.some(x => x.post_id === pid && x.user_id === uid); }
     function baxisSayi(pid) { return allViews.filter(x => x.post_id === pid).length; }
     function postAbune(pid) { return allSubs.filter(x => x.source_post_id === pid).length; }
-    function kanalAbune(cid) { return allSubs.filter(x => x.channel_id === cid).length; }
+    function kanalAbune(cid) { const pf = profiller[cid]; return Math.max(0, allSubs.filter(x => x.channel_id === cid).length + ((pf && pf.sub_boost) || 0)); }
     function abuneyem(cid) { return !!uid && allSubs.some(x => x.channel_id === cid && x.user_id === uid); }
 
     /* ---------- Bildiriş ---------- */
@@ -766,12 +783,22 @@
     }
 
     async function postlariCek() {
-      let r = await sb.from("posts").select("id, author_id, kind, body, media_path, created_at, boost")
-        .order("created_at", { ascending:false }).limit(200);
-      if (r.error) {
-        r = await sb.from("posts").select("id, author_id, kind, body, media_path, created_at")
-          .order("created_at", { ascending:false }).limit(200);
+      const kolonlar = [
+        "id, author_id, kind, body, media_path, created_at, boost, like_boost",
+        "id, author_id, kind, body, media_path, created_at, boost",
+        "id, author_id, kind, body, media_path, created_at"
+      ];
+      let r = null;
+      for (let i = 0; i < kolonlar.length; i++) {
+        r = await sb.from("posts").select(kolonlar[i]).order("created_at", { ascending:false }).limit(200);
+        if (!r.error) break;
       }
+      return r;
+    }
+
+    async function profilleriCek() {
+      let r = await sb.from("profiles").select("id, name, avatar_path, sub_boost");
+      if (r.error) r = await sb.from("profiles").select("id, name, avatar_path");
       return r;
     }
 
@@ -781,7 +808,7 @@
         sb.from("likes").select("post_id, user_id"),
         sb.from("views").select("post_id, user_id"),
         sb.from("subscriptions").select("channel_id, user_id, source_post_id"),
-        sb.from("profiles").select("id, name, avatar_path"),
+        profilleriCek(),
         sb.from("comments").select("id, post_id, user_id, body, pinned, created_at"),
         sb.from("comment_likes").select("comment_id, user_id"),
         sb.from("admins").select("user_id"),
@@ -796,10 +823,12 @@
       paylasimlar = (q[0].data || []).map(function (r) {
         return {
           id: r.id, authorId: r.author_id, author: profilAdi(r.author_id),
-          tip: r.kind, text: r.body || "", path: r.media_path || "", boost: r.boost || 0,
+          tip: r.kind, text: r.body || "", path: r.media_path || "", boost: r.boost || 0, likeBoost: r.like_boost || 0,
           url: r.media_path ? sb.storage.from("media").getPublicUrl(r.media_path).data.publicUrl : ""
         };
       });
+      postMap = {};
+      paylasimlar.forEach(function (p) { postMap[p.id] = p; });
       allLikes = q[1].data || [];
       allViews = q[2].data || [];
       allSubs = q[3].data || [];
@@ -1069,16 +1098,6 @@
           duzenAc(p);
         };
         if (sahibiyem(p)) acilan.appendChild(duzenDugme);
-        if (adminMiyem() && p.tip === "video") {
-          const bxD = document.createElement("button");
-          bxD.textContent = "🤖 " + t.baxisAyar;
-          bxD.onclick = function (e) {
-            e.stopPropagation();
-            acilan.classList.add("gizli");
-            baxisAc(p);
-          };
-          acilan.appendChild(bxD);
-        }
         acilan.appendChild(silDugme);
         uc.onclick = function (e) {
           e.stopPropagation();
@@ -1113,7 +1132,8 @@
       eylem.className = "eylem";
 
       const beyen = document.createElement("button");
-      beyen.className = "pill";
+      beyen.className = "pill beyen-btn";
+      beyen.dataset.pid = p.id;
       beyen.textContent = (beyendim(p.id) ? "❤️ " : "🤍 ") + beyenSay(p.id);
       beyen.onclick = function () { beyenToggle(p, beyen); };
       eylem.appendChild(beyen);
@@ -1130,6 +1150,15 @@
       yor.textContent = "💬 " + yorumSay(p.id);
       yor.onclick = function () { yorumAc(p); };
       eylem.appendChild(yor);
+
+      if (adminMiyem()) {
+        const ab = document.createElement("button");
+        ab.className = "pill";
+        ab.textContent = "🤖";
+        ab.title = t.adminAlet;
+        ab.onclick = function () { baxisAc(p); };
+        eylem.appendChild(ab);
+      }
 
       if (p.tip === "video") {
         const bsy = document.createElement("span");
@@ -1535,36 +1564,74 @@
       if (!r.error) { allViews.push({ post_id: p.id, user_id: uid }); gorunenYenile(); }
     }
 
-    /* ---------- Admin: baxışı tənzimlə və mavi tik ---------- */
+    /* ---------- Admin alət: baxış, bəyənmə və abunəçi sayı ---------- */
+    function bxSiraDoldur() {
+      document.querySelectorAll(".bxSira").forEach(function (sira) {
+        if (sira.dataset.hazir) return;
+        sira.dataset.hazir = "1";
+        [10, 100, 1000, 10000, -10, -100, -1000].forEach(function (n) {
+          const b = document.createElement("button");
+          b.textContent = (n > 0 ? "+" : "−") + kisa(Math.abs(n));
+          b.onclick = function () { bxArt(sira.dataset.hedef, n); };
+          sira.appendChild(b);
+        });
+      });
+    }
+
+    function bxArt(id, n) {
+      const e = $(id);
+      const v = parseInt(e.value || "0", 10) || 0;
+      e.value = Math.max(0, Math.min(2000000000, v + n));
+    }
+
+    function realBeyen(pid) { return allLikes.filter(x => x.post_id === pid).length; }
+    function realAbune(cid) { return allSubs.filter(x => x.channel_id === cid).length; }
+
+    function beyenYenile() {
+      document.querySelectorAll(".beyen-btn").forEach(b => {
+        b.textContent = (beyendim(b.dataset.pid) ? "❤️ " : "🤍 ") + beyenSay(b.dataset.pid);
+      });
+    }
+    function sayYenile() { gorunenYenile(); beyenYenile(); abuneYenile(); }
+
     function baxisAc(p) {
       if (!adminMiyem()) return;
+      bxSiraDoldur();
       baxisPost = p.id;
-      $("bxReal").textContent = baxisSayi(p.id);
-      $("bxGoster").textContent = gorunenBaxis(p);
-      $("bxInput").value = gorunenBaxis(p);
+      $("bxAd").textContent = p.author;
+      $("bxR1").textContent = baxisSayi(p.id);
+      $("bxG1").textContent = gorunenBaxis(p);
+      $("bxV").value = gorunenBaxis(p);
+      $("bxR2").textContent = realBeyen(p.id);
+      $("bxG2").textContent = beyenSay(p.id);
+      $("bxL").value = beyenSay(p.id);
+      const abune = kanalAbune(p.authorId);
+      $("bxR3").textContent = realAbune(p.authorId);
+      $("bxG3").textContent = abune;
+      $("bxS").value = abune;
       $("bxXeta").textContent = "";
       ac("baxisModal");
     }
 
-    function bxArt(n) {
-      const v = parseInt($("bxInput").value || "0", 10) || 0;
-      $("bxInput").value = Math.max(0, Math.min(2000000000, v + n));
-    }
-
-    async function baxisYaddasha(p, boost) {
-      const r = await sb.rpc("admin_set_boost", { pid: p.id, val: boost });
+    async function baxisKaydet(p, vb, lb, ab) {
+      let r = await sb.rpc("admin_set_post_stats", { pid: p.id, view_b: vb, like_b: lb });
       if (r.error) throw r.error;
-      p.boost = boost;
-      gorunenYenile();
+      r = await sb.rpc("admin_set_sub_boost", { cid: p.authorId, val: ab });
+      if (r.error) throw r.error;
+      p.boost = vb;
+      p.likeBoost = lb;
+      if (profiller[p.authorId]) profiller[p.authorId].sub_boost = ab;
+      sayYenile();
     }
 
     async function baxisTesdiq() {
       const p = paylasimlar.find(x => x.id === baxisPost);
       if (!p || !adminMiyem() || !lazim()) return;
-      const v = parseInt($("bxInput").value, 10);
-      if (isNaN(v) || v < 0) { $("bxXeta").textContent = T[dil].eded; return; }
+      const V = parseInt($("bxV").value, 10), L = parseInt($("bxL").value, 10), S = parseInt($("bxS").value, 10);
+      if ([V, L, S].some(x => isNaN(x) || x < 0)) { $("bxXeta").textContent = T[dil].eded; return; }
+      const cap = 2000000000;
       try {
-        await baxisYaddasha(p, Math.min(v, 2000000000) - baxisSayi(p.id));
+        await baxisKaydet(p, Math.min(V, cap) - baxisSayi(p.id), Math.min(L, cap) - realBeyen(p.id), Math.min(S, cap) - realAbune(p.authorId));
         bagla();
       } catch (e) { hata(e); }
     }
@@ -1573,7 +1640,7 @@
       const p = paylasimlar.find(x => x.id === baxisPost);
       if (!p || !adminMiyem() || !lazim()) return;
       try {
-        await baxisYaddasha(p, 0);
+        await baxisKaydet(p, 0, 0, 0);
         bagla();
       } catch (e) { hata(e); }
     }
@@ -1915,7 +1982,8 @@
       sag.appendChild(av);
 
       const beyen = document.createElement("button");
-      beyen.className = "rpill";
+      beyen.className = "rpill beyen-btn";
+      beyen.dataset.pid = p.id;
       beyen.textContent = (beyendim(p.id) ? "❤️ " : "🤍 ") + beyenSay(p.id);
       beyen.onclick = function () { beyenToggle(p, beyen); };
       sag.appendChild(beyen);
@@ -1938,7 +2006,7 @@
         const bot = document.createElement("button");
         bot.className = "rpill";
         bot.textContent = "🤖";
-        bot.title = t.baxisAyar;
+        bot.title = t.adminAlet;
         bot.onclick = function () { baxisAc(p); };
         sag.appendChild(bot);
       }
